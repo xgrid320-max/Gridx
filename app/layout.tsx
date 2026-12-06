@@ -12,6 +12,23 @@ export const metadata: Metadata = {
   title: "GridX — Creative Design and Advert",
   description:
     "GridX: interior design, printing, branding, and signage. Walk through our houses to see our work, our shop, and get in touch.",
+  openGraph: {
+    title: "GridX — Creative Design and Advert",
+    description:
+      "Interior design, printing, branding, and signage. Walk through our houses to see our work, shop, and get in touch.",
+    images: ["/images/brand/gridx-logo.png"],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "GridX — Creative Design and Advert",
+    description: "Interior design, printing, branding, and signage.",
+    images: ["/images/brand/gridx-logo.png"],
+  },
+};
+
+export const viewport = {
+  themeColor: "#141b41",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,7 +1,8 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
-import { motion, useMotionValue, useTransform } from "framer-motion";
+import { motion, useMotionValue, useTransform, useScroll } from "framer-motion";
 import type { HouseDef } from "./houses";
 import { RoomBackgroundProvider } from "./RoomBackground";
 
@@ -14,6 +15,9 @@ export default function HouseView({
   onExit: () => void;
   children: React.ReactNode;
 }) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ container: scrollRef });
+
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const bgX = useTransform(mx, [-0.5, 0.5], [18, -18]);
@@ -47,7 +51,14 @@ export default function HouseView({
         <span aria-hidden>←</span> Exit
       </button>
 
-      <div className="room-snap h-dvh w-full overflow-y-auto overflow-x-hidden no-scrollbar">
+      <div className="fixed inset-x-0 top-0 z-50 h-1 bg-white/10">
+        <motion.div className="h-full origin-left bg-gx-orange" style={{ scaleX: scrollYProgress }} />
+      </div>
+
+      <div
+        ref={scrollRef}
+        className="room-snap h-dvh w-full overflow-y-auto overflow-x-hidden no-scrollbar"
+      >
         <section
           className="relative flex h-dvh w-full shrink-0 flex-col items-center justify-center overflow-hidden"
           onMouseMove={handleMouseMove}
