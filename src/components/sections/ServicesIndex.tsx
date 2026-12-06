@@ -1,3 +1,7 @@
+"use client";
+
+import { motion } from "framer-motion";
+
 const SERVICES = [
   { code: "01", title: "Graphic Design & Branding", flow: "IDEAS → IDENTITY" },
   { code: "02", title: "Lightboxes & Signage", flow: "DESIGN → VISIBILITY" },
@@ -17,17 +21,21 @@ export function ServicesIndex() {
         </h2>
 
         <div className="mt-12 grid grid-cols-1 border border-white/10 sm:grid-cols-2 lg:grid-cols-3">
-          {SERVICES.map((s) => (
-            <div
+          {SERVICES.map((s, i) => (
+            <motion.div
               key={s.code}
               className="group border-b border-r border-white/10 p-8 transition hover:bg-navy-elevated"
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true, margin: "-10% 0px -10% 0px" }}
+              transition={{ duration: 0.4, delay: (i % 3) * 0.08 + Math.floor(i / 3) * 0.08, ease: "easeOut" }}
             >
               <span className="font-mono text-xs text-orange">{s.code}</span>
               <h3 className="mt-4 font-display text-xl font-bold leading-tight">{s.title}</h3>
               <p className="mt-4 font-mono text-[11px] uppercase tracking-widest text-ink-secondary transition group-hover:text-orange">
                 {s.flow}
               </p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SmartImage } from "@/components/ui/SmartImage";
+import { GridReveal } from "@/components/ui/GridReveal";
 import { DayNightToggle } from "@/components/work/DayNightToggle";
 import { BeforeAfterSlider } from "@/components/work/BeforeAfterSlider";
 import { getProjectBySlug } from "@/lib/supabase/queries";
@@ -32,14 +33,18 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         ) : project.before_image_url && project.after_image_url ? (
           <BeforeAfterSlider before={project.before_image_url} after={project.after_image_url} alt={project.title} />
         ) : (
-          <SmartImage src={project.cover_image_url} alt={project.title} className="aspect-video w-full object-cover" />
+          <GridReveal className="aspect-video w-full">
+            <SmartImage src={project.cover_image_url} alt={project.title} className="h-full w-full object-cover" />
+          </GridReveal>
         )}
       </div>
 
       {project.gallery.length > 1 && (
         <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
           {project.gallery.slice(1).map((src, i) => (
-            <SmartImage key={i} src={src} alt={`${project.title} — ${i + 2}`} className="aspect-square w-full object-cover" />
+            <GridReveal key={i} className="aspect-square w-full">
+              <SmartImage src={src} alt={`${project.title} — ${i + 2}`} className="h-full w-full object-cover" />
+            </GridReveal>
           ))}
         </div>
       )}

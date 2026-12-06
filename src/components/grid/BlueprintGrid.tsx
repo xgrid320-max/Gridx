@@ -10,6 +10,7 @@ const CELL = 48;
  * "light up" near the pointer — the laser-blueprint effect from the brief.
  */
 export function BlueprintGrid() {
+  const rootRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const hudRef = useRef<HTMLDivElement>(null);
   const [hudVisible, setHudVisible] = useState(false);
@@ -46,8 +47,31 @@ export function BlueprintGrid() {
     };
   }, []);
 
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let raf = 0;
+    function onScroll() {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = max > 0 ? window.scrollY / max : 0;
+        rootRef.current?.style.setProperty("--scanY", `${progress * 100}vh`);
+      });
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <div
+      ref={rootRef}
       aria-hidden
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
@@ -72,6 +96,28 @@ export function BlueprintGrid() {
             "radial-gradient(240px circle at var(--mx, -500px) var(--my, -500px), black, transparent 70%)",
           maskImage:
             "radial-gradient(240px circle at var(--mx, -500px) var(--my, -500px), black, transparent 70%)",
+        }}
+      />
+      {/* scroll-driven scanner band — a second orange grid that lights up around a line
+          sweeping down the viewport as you scroll, like a laser surveying the page */}
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(239,123,35,0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(239,123,35,0.45) 1px, transparent 1px)",
+          backgroundSize: `${CELL}px ${CELL}px`,
+          WebkitMaskImage:
+            "linear-gradient(to bottom, transparent calc(var(--scanY, -100vh) - 110px), black calc(var(--scanY, -100vh) - 1px), black calc(var(--scanY, -100vh) + 1px), transparent calc(var(--scanY, -100vh) + 110px))",
+          maskImage:
+            "linear-gradient(to bottom, transparent calc(var(--scanY, -100vh) - 110px), black calc(var(--scanY, -100vh) - 1px), black calc(var(--scanY, -100vh) + 1px), transparent calc(var(--scanY, -100vh) + 110px))",
+        }}
+      />
+      <div
+        className="absolute left-0 right-0 h-px"
+        style={{
+          top: "var(--scanY, -100vh)",
+          background: "linear-gradient(to right, transparent, rgba(239,123,35,0.95), transparent)",
+          boxShadow: "0 0 16px 2px rgba(239,123,35,0.65)",
         }}
       />
       {/* technical HUD coordinate readout */}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Project } from "@/lib/types";
 import { SmartImage } from "@/components/ui/SmartImage";
+import { GridReveal } from "@/components/ui/GridReveal";
 import { DayNightToggle } from "@/components/work/DayNightToggle";
 import { BeforeAfterSlider } from "@/components/work/BeforeAfterSlider";
 
@@ -21,7 +22,9 @@ export function ProjectCard({ project }: { project: Project }) {
       ) : project.before_image_url && project.after_image_url ? (
         <BeforeAfterSlider before={project.before_image_url} after={project.after_image_url} alt={project.title} />
       ) : (
-        <SmartImage src={project.cover_image_url} alt={project.title} className="aspect-[4/3] w-full object-cover" />
+        <GridReveal className="aspect-[4/3] w-full">
+          <SmartImage src={project.cover_image_url} alt={project.title} className="h-full w-full object-cover" />
+        </GridReveal>
       )}
 
       <Link href={`/work/${project.slug}`} className="block p-5 transition hover:bg-navy-elevated">

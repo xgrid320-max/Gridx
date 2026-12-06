@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Product } from "@/lib/types";
 import { SmartImage } from "@/components/ui/SmartImage";
+import { GridReveal } from "@/components/ui/GridReveal";
 import { formatETB } from "@/lib/format";
 import { useCart } from "@/lib/cart-context";
 
@@ -29,11 +30,13 @@ export function ProductDetail({ product }: { product: Product }) {
   return (
     <div className="grid grid-cols-1 gap-12 lg:grid-cols-2">
       <div>
-        <SmartImage
-          src={product.images[activeImage]}
-          alt={product.name}
-          className="aspect-square w-full object-cover"
-        />
+        <GridReveal className="aspect-square w-full">
+          <SmartImage
+            src={product.images[activeImage]}
+            alt={product.name}
+            className="h-full w-full object-cover"
+          />
+        </GridReveal>
         {product.images.length > 1 && (
           <div className="mt-3 flex gap-3">
             {product.images.map((img, i) => (

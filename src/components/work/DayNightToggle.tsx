@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import { SmartImage } from "@/components/ui/SmartImage";
+import { GridReveal } from "@/components/ui/GridReveal";
 
 export function DayNightToggle({ image, alt }: { image: string; alt: string }) {
   const [night, setNight] = useState(false);
 
   return (
     <div>
-      <div
-        className="relative aspect-[4/3] w-full overflow-hidden transition-all duration-500"
+      <GridReveal
+        className="aspect-[4/3] w-full transition-all duration-500"
         style={{
           boxShadow: night ? "0 0 60px 8px rgba(239,123,35,0.35)" : "none",
           filter: night ? "brightness(0.6) contrast(1.15) saturate(1.1)" : "none",
@@ -26,7 +27,7 @@ export function DayNightToggle({ image, alt }: { image: string; alt: string }) {
             }}
           />
         )}
-      </div>
+      </GridReveal>
       <div className="mt-3 flex border border-white/15 font-mono text-[10px] uppercase tracking-widest">
         <button
           onClick={() => setNight(false)}
