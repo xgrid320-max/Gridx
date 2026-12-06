@@ -36,16 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# source assets (not served)
+/_assets
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# raw source assets (logo masters, dumped photos/video) - not served by the app
-/_assets
-
-# env
-.env*.local
-.env
-
-# local tooling artifacts
-/.claude

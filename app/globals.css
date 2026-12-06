@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+:root {
+  --gx-navy: #141b41;
+  --gx-navy-deep: #0b0f2b;
+  --gx-orange: #f0791f;
+  --gx-white: #f7f8fc;
+
+  --background: var(--gx-navy);
+  --foreground: var(--gx-white);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-gx-navy: var(--gx-navy);
+  --color-gx-navy-deep: var(--gx-navy-deep);
+  --color-gx-orange: var(--gx-orange);
+  --color-gx-white: var(--gx-white);
+  --font-sans: var(--font-sans);
+}
+
+html,
+body {
+  background: var(--background);
+  color: var(--foreground);
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--gx-orange);
+  color: var(--gx-navy-deep);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.room-snap {
+  scroll-snap-type: y mandatory;
+}
+.room-snap > section {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
