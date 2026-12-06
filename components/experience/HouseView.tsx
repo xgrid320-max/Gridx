@@ -20,8 +20,6 @@ export default function HouseView({
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
-  const bgX = useTransform(mx, [-0.5, 0.5], [18, -18]);
-  const bgY = useTransform(my, [-0.5, 0.5], [12, -12]);
   const buildingX = useTransform(mx, [-0.5, 0.5], [-8, 8]);
   const buildingY = useTransform(my, [-0.5, 0.5], [-6, 6]);
 
@@ -44,6 +42,11 @@ export default function HouseView({
       transition={{ duration: 0.4 }}
       className="fixed inset-0 z-40 bg-gx-navy"
     >
+      {/* background photo: fixed in place, never moves while the rooms below scroll over it */}
+      <div className="absolute inset-0 z-0">
+        <Image src={house.bgImage} alt="" fill priority sizes="100vw" className="object-cover" aria-hidden />
+      </div>
+
       <button
         onClick={onExit}
         className="fixed left-4 top-4 z-50 flex items-center gap-2 rounded-full border-2 border-gx-orange bg-gx-navy-deep px-5 py-2.5 text-sm font-bold tracking-wide text-white shadow-[0_8px_20px_rgba(0,0,0,0.5)] transition hover:bg-gx-orange hover:text-gx-navy-deep sm:left-6 sm:top-6"
@@ -57,24 +60,13 @@ export default function HouseView({
 
       <div
         ref={scrollRef}
-        className="room-snap h-dvh w-full overflow-y-auto overflow-x-hidden no-scrollbar"
+        className="room-snap relative z-10 h-dvh w-full overflow-y-auto overflow-x-hidden no-scrollbar"
       >
         <section
           className="relative flex h-dvh w-full shrink-0 flex-col items-center justify-center overflow-hidden"
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
         >
-          <motion.div className="absolute inset-0 scale-110" style={{ x: bgX, y: bgY }}>
-            <Image
-              src={house.bgImage}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-              aria-hidden
-            />
-          </motion.div>
           <div
             className="absolute inset-0"
             style={{

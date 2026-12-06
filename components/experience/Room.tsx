@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { motion } from "framer-motion";
 import clsx from "clsx";
 import { useRoomBackground } from "./RoomBackground";
@@ -14,29 +13,28 @@ export default function Room({
   className?: string;
   tint?: "navy" | "deep";
 }) {
-  const bgImage = useRoomBackground();
+  const hasBackground = Boolean(useRoomBackground());
 
   return (
     <section
       className={clsx(
         "relative flex min-h-dvh w-full shrink-0 flex-col justify-center overflow-hidden px-6 py-20 sm:px-12 lg:px-20",
-        tint === "deep" ? "bg-gx-navy-deep" : "bg-gx-navy",
+        !hasBackground && (tint === "deep" ? "bg-gx-navy-deep" : "bg-gx-navy"),
         className
       )}
     >
-      {bgImage && (
-        <>
-          <Image src={bgImage} alt="" fill sizes="100vw" className="object-cover" aria-hidden />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                tint === "deep"
-                  ? "linear-gradient(to bottom, rgba(11,15,43,0.55), rgba(11,15,43,0.8))"
-                  : "linear-gradient(to bottom, rgba(20,27,65,0.5), rgba(20,27,65,0.78))",
-            }}
-          />
-        </>
+      {/* the house's background photo is a single fixed layer behind the whole page (see HouseView);
+          this is just the per-room tint over it so each section stays readable */}
+      {hasBackground && (
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              tint === "deep"
+                ? "linear-gradient(to bottom, rgba(11,15,43,0.55), rgba(11,15,43,0.8))"
+                : "linear-gradient(to bottom, rgba(20,27,65,0.5), rgba(20,27,65,0.78))",
+          }}
+        />
       )}
       <motion.div
         initial={{ opacity: 0, y: 28 }}
