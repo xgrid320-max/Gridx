@@ -93,3 +93,14 @@ create policy "public can read products" on products for select using (true);
 
 create policy "public can create orders" on orders for insert with check (true);
 create policy "public can create messages" on contact_messages for insert with check (true);
+
+-- RLS policies only restrict rows — the anon/authenticated roles also need
+-- table-level GRANTs, which a table created via raw SQL (as opposed to the
+-- dashboard's Table Editor UI) doesn't always inherit automatically. Without
+-- this, every request fails with "permission denied for table X" even
+-- though the policies above look correct.
+grant usage on schema public to anon, authenticated;
+grant select on projects to anon, authenticated;
+grant select on products to anon, authenticated;
+grant insert on orders to anon, authenticated;
+grant insert on contact_messages to anon, authenticated;

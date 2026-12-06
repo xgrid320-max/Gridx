@@ -11,26 +11,46 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The site runs and looks correct immediately —
-without Supabase configured, every page falls back to the sample content in
-`src/data/fallback.ts` (see "Sample content" below).
+Open http://localhost:3000. Supabase is already wired up (see below) — if
+`.env.local` is ever missing or unset, every page gracefully falls back to
+the sample content in `src/data/fallback.ts` instead of breaking (see
+"Sample content" below).
 
 ## Wiring up Supabase (so content becomes editable)
+
+Already done for GridX's project — `.env.local` (gitignored, not in this
+repo) holds the real `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+and `supabase/schema.sql` + `supabase/seed.sql` have already been run against
+it (6 starter projects, 3 starter products — same content as the fallback
+data, so the live site and the no-Supabase fallback look identical until
+real photos replace the placeholders). To point this app at a **different**
+Supabase project instead:
 
 1. Create a free project at https://supabase.com.
 2. In the Supabase dashboard: **SQL Editor → New query**, paste the contents
    of `supabase/schema.sql`, and run it. This creates the `projects`,
-   `products`, `orders` and `contact_messages` tables.
+   `products`, `orders` and `contact_messages` tables, their RLS policies,
+   and the table-level GRANTs the `anon` role needs to actually read/write
+   through those policies (a table created via raw SQL doesn't always
+   inherit Supabase's default grants the way one made in the Table Editor
+   UI does — without this step every request 403s with "permission denied
+   for table X" even though the RLS policies look correct).
 3. Optionally run `supabase/seed.sql` the same way for a couple of starter rows.
-4. In **Project Settings → API**, copy the Project URL and the `anon` public key.
+4. In **Project Settings → API**, copy the Project URL and the publishable
+   (`sb_publishable_...`) or legacy `anon` key.
 5. Create `.env.local` in the project root:
 
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://xxxxx.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
    ```
 
 6. Restart `npm run dev`. The site now reads/writes real data.
+
+Never commit the **secret** key (`sb_secret_...` / legacy `service_role`) or
+the database password anywhere in this repo — only the publishable/anon key
+belongs in `.env.local`, and only because it's meant to be public (RLS is
+what actually protects the data).
 
 ## How GridX edits content day to day
 
