@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import clsx from "clsx";
+import { useRoomBackground } from "./RoomBackground";
 
 export default function Room({
   children,
@@ -12,20 +14,36 @@ export default function Room({
   className?: string;
   tint?: "navy" | "deep";
 }) {
+  const bgImage = useRoomBackground();
+
   return (
     <section
       className={clsx(
-        "flex min-h-dvh w-full shrink-0 flex-col justify-center px-6 py-20 sm:px-12 lg:px-20",
+        "relative flex min-h-dvh w-full shrink-0 flex-col justify-center overflow-hidden px-6 py-20 sm:px-12 lg:px-20",
         tint === "deep" ? "bg-gx-navy-deep" : "bg-gx-navy",
         className
       )}
     >
+      {bgImage && (
+        <>
+          <Image src={bgImage} alt="" fill sizes="100vw" className="object-cover" aria-hidden />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                tint === "deep"
+                  ? "linear-gradient(to bottom, rgba(11,15,43,0.55), rgba(11,15,43,0.8))"
+                  : "linear-gradient(to bottom, rgba(20,27,65,0.5), rgba(20,27,65,0.78))",
+            }}
+          />
+        </>
+      )}
       <motion.div
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-10% 0px -10% 0px" }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className="mx-auto w-full max-w-5xl"
+        className="relative z-10 mx-auto w-full max-w-5xl"
       >
         {children}
       </motion.div>

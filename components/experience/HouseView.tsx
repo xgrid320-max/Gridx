@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import type { HouseDef } from "./houses";
+import { RoomBackgroundProvider } from "./RoomBackground";
 
 export default function HouseView({
   house,
@@ -129,7 +130,7 @@ export default function HouseView({
           </motion.div>
         </section>
 
-        {children}
+        <RoomBackgroundProvider image={house.bgImage}>{children}</RoomBackgroundProvider>
       </div>
     </motion.div>
   );
