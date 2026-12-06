@@ -68,13 +68,13 @@ it weighs the same Supabase tables, just with a nicer form on top.
 ## The 3D walkthrough (homepage)
 
 The homepage opens with a 3D "walk into the studio" experience instead of a
-flat hero: a plaza with five low-poly houses (one per service + the main
-studio), then a scroll-driven camera flight through the door and down a
-corridor of rooms — branding, lightboxes & signage, interiors, print &
-apparel — each with a floating AR-style content card that fades in as you
-scroll past it, pulling a real project photo and a link into `/work` or
-`/shop`. Two ghostly drifting copies of the GridX mark float through the
-corridor as an ambient easter egg.
+flat hero: a plaza with five real-proportioned houses (one per service + the
+main studio) under a real sky, then a scroll-driven camera flight through the
+door and down a corridor of rooms — branding, lightboxes & signage,
+interiors, print & apparel — each with a floating AR-style content card that
+fades in as you scroll past it, pulling a real project photo and a link into
+`/work` or `/shop`. Two ghostly drifting copies of the GridX mark float
+through the corridor as an ambient easter egg.
 
 - Built with `@react-three/fiber` + `@react-three/drei` + `@react-three/postprocessing`.
   All of it lives in `src/components/experience/`.
@@ -84,15 +84,41 @@ corridor as an ambient easter egg.
   in `path.ts`. `content.ts` is the single source of truth for room order,
   copy, accent colors and world-space Z positions — change a room there, not
   in three separate files.
+- **Real photo textures, not flat colors**: the grass, brick walls, roof
+  tiles and wood floor are actual CC0 (public domain) photographs, not
+  AI-generated or hotlinked stock. They're downloaded once into
+  `public/textures/` and loaded through `useTiledTexture()` in
+  `src/components/experience/textures.ts`:
+  - `leafy_grass_1k.jpg` — https://polyhaven.com/a/leafy_grass
+  - `red_brick_1k.jpg` — https://polyhaven.com/a/red_brick
+  - `roof_tiles_1k.jpg` — https://polyhaven.com/a/roof_tiles
+  - `wood_floor_1k.jpg` — https://polyhaven.com/a/wood_floor
+
+  All four are Poly Haven CC0 assets — public domain, no attribution
+  required, safe to ship. The sky in `ExteriorPlaza.tsx` is drei's physical
+  `<Sky>` (a real atmospheric-scattering model, not a flat gradient), lit by
+  a shadow-casting `directionalLight` standing in for the sun. Swap any of
+  these four JPGs for GridX's own site/shop photos later by replacing the
+  file in place — the repeat/tiling settings stay in `textures.ts`.
 - **Fallback**: `ExperienceGate.tsx` only renders the 3D scene when the
   browser actually has WebGL, doesn't have `prefers-reduced-motion` set, and
   isn't on Save-Data. Everyone else gets the plain 2D `Hero` instead — nobody
   is blocked from the shop or portfolio because of a GPU/accessibility issue.
   There's also a "Skip Intro ↓" button for anyone who just wants the normal site.
-- **Performance**: no real-time shadows, low-poly geometry only, `dpr` capped
-  at 1.5, bloom is the only post-processing pass. If it's heavy on
-  low-end/older phones, the first things to turn down are `Sparkles` count in
-  `ExteriorPlaza.tsx` and the `Bloom` intensity in `GridXExperience.tsx`.
+- **Performance**: real-time shadows are on for the sun and interior ceiling
+  lights, `dpr` is capped at 1.5, bloom is the only post-processing pass, and
+  textures are 1k JPGs (~3.7 MB total) tiled rather than one huge texture
+  per surface. If it's heavy on low-end/older phones, the first things to
+  turn down are the shadow map size in `ExteriorPlaza.tsx`'s
+  `directionalLight` and the `Bloom` intensity in `GridXExperience.tsx`.
+- **React 19 + StrictMode note**: `next.config.ts` sets
+  `reactStrictMode: false`. React 19's StrictMode double-mounts every
+  component once in dev to surface side-effect bugs, and
+  `@react-three/drei`'s `<Html>` portals (used for the AR-style content
+  cards and room prompts) don't yet tolerate that cleanly — it throws
+  "Attempted to synchronously unmount a root while React was already
+  rendering" / `removeChild` NotFoundError. Turning StrictMode back on is
+  worth retrying once drei/React fix that upstream.
 - **I could not visually test this in a browser** in the environment this was
   built in (no browser tool available) — only `next build`, `eslint` and
   server logs were clean. Open http://localhost:3000 yourself before trusting

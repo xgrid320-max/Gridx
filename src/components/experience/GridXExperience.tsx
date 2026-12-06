@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { Suspense, useRef } from "react";
 import Link from "next/link";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Html, ScrollControls, useScroll } from "@react-three/drei";
@@ -11,6 +11,7 @@ import { ROOM_Z } from "./path";
 import { ExteriorPlaza } from "./ExteriorPlaza";
 import { InteriorCorridor } from "./InteriorCorridor";
 import { RoomContentPanel } from "./RoomContentPanel";
+import { RoomFurniture } from "./RoomFurniture";
 import { FloatingXGhost } from "./FloatingXGhost";
 import { CameraRig } from "./CameraRig";
 
@@ -73,18 +74,18 @@ function FinalePanel() {
 function Scene() {
   return (
     <>
-      <fog attach="fog" args={["#17224F", 15, 55]} />
-      <ambientLight intensity={0.5} color="#2A3B74" />
-      <hemisphereLight args={["#EF7B23", "#0F1838", 0.35]} />
-      {ROOMS.map((room) => (
-        <pointLight key={room.id} position={[0, 2.4, room.z]} color={room.accent} intensity={6} distance={9} />
-      ))}
+      <fog attach="fog" args={["#E8E2D6", 12, 70]} />
+      <ambientLight intensity={0.6} color="#FFF3E0" />
+      <hemisphereLight args={["#BFD9F0", "#8A5A33", 0.45]} />
 
       <ScrollControls pages={TOTAL_PAGES} damping={0.25}>
         <CameraRig />
         <ExteriorPlaza />
         <InteriorCorridor />
         <EnterPrompt />
+        {ROOMS.map((room) => (
+          <RoomFurniture key={`furniture-${room.id}`} room={room} />
+        ))}
         {ROOMS.map((room) => (
           <RoomContentPanel key={room.id} room={room} />
         ))}
@@ -94,7 +95,7 @@ function Scene() {
       </ScrollControls>
 
       <EffectComposer multisampling={0}>
-        <Bloom intensity={0.6} luminanceThreshold={0.25} luminanceSmoothing={0.3} mipmapBlur />
+        <Bloom intensity={0.4} luminanceThreshold={0.6} luminanceSmoothing={0.3} mipmapBlur />
       </EffectComposer>
     </>
   );
@@ -104,15 +105,16 @@ export function GridXExperience() {
   return (
     <div className="relative h-screen w-full overflow-hidden border-b border-white/10 bg-navy-deep">
       <Canvas
+        shadows
         dpr={[1, 1.5]}
         gl={{ antialias: true, powerPreference: "high-performance" }}
         camera={{ fov: 55, near: 0.1, far: 100, position: [0, 5.5, 16] }}
-        onCreated={({ gl }) => gl.setClearColor(new THREE.Color("#17224F"))}
+        onCreated={({ gl }) => gl.setClearColor(new THREE.Color("#E8E2D6"))}
       >
-        <Scene />
+        <Suspense fallback={null}>
+          <Scene />
+        </Suspense>
       </Canvas>
-
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-navy to-transparent" />
 
       <SkipButton />
     </div>
