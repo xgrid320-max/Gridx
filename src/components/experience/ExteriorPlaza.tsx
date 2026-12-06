@@ -4,6 +4,7 @@ import type { RefObject } from "react";
 import { Sky } from "@react-three/drei";
 import { HOUSES } from "./content";
 import { HouseModel } from "./HouseModel";
+import { HouseLabelLogic } from "./HouseLabel";
 import { TEXTURE_PATHS, useTiledTexture } from "./textures";
 import { useScreenProjector } from "./useScreenProjector";
 
@@ -27,7 +28,7 @@ function Tree({ x, z }: { x: number; z: number }) {
   );
 }
 
-export function ExteriorPlaza() {
+export function ExteriorPlaza({ houseLabelRefs }: { houseLabelRefs: Record<string, RefObject<HTMLDivElement | null>> }) {
   const grass = useTiledTexture(TEXTURE_PATHS.grass, 26, 26);
 
   return (
@@ -63,6 +64,9 @@ export function ExteriorPlaza() {
 
       {HOUSES.map((house) => (
         <HouseModel key={house.id} house={house} />
+      ))}
+      {HOUSES.filter((house) => !house.isMain).map((house) => (
+        <HouseLabelLogic key={house.id} house={house} domRef={houseLabelRefs[house.id]} />
       ))}
     </group>
   );

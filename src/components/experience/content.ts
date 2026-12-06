@@ -80,19 +80,39 @@ export const ROOMS: Room[] = [
   },
 ];
 
+export type HouseStyle = "cottage" | "loft" | "storefront" | "bungalow" | "tower";
+
 export type House = {
   id: string;
   label: string;
-  category: ProjectCategory | "studio";
   angle: number; // position around the plaza, in radians from +z
   accent: string;
+  style: HouseStyle;
+  /** Real site route this house's door links to. The main house has none — you're already home. */
+  href?: string;
   isMain?: boolean;
 };
 
+/**
+ * Five houses around the plaza: the center one is Home (the 3D walkthrough
+ * itself), and the other four are real site destinations — clicking one
+ * navigates there, same as clicking the matching link in the header.
+ * Each uses a different HouseStyle so the street doesn't read as five
+ * copies of the same building (see HouseModel.tsx for what each looks like).
+ */
 export const HOUSES: House[] = [
-  { id: "studio", label: "GridX Studio", category: "studio", angle: 0, accent: "#EF7B23", isMain: true },
-  { id: "branding", label: "Branding", category: "branding", angle: -1.1, accent: "#EF7B23" },
-  { id: "signage", label: "Lightboxes & Signage", category: "lightboxes", angle: -0.55, accent: "#F5A623" },
-  { id: "interiors", label: "Interiors", category: "interiors", angle: 0.55, accent: "#4FD1C5" },
-  { id: "apparel", label: "Print & Apparel", category: "apparel", angle: 1.1, accent: "#B794F4" },
+  { id: "home", label: "Home", angle: 0, accent: "#EF7B23", style: "cottage", isMain: true },
+  { id: "work", label: "Work", angle: -1.1, accent: "#4FD1C5", style: "loft", href: "/work" },
+  { id: "shop", label: "Shop", angle: -0.55, accent: "#B794F4", style: "storefront", href: "/shop" },
+  { id: "about", label: "About", angle: 0.55, accent: "#F5A623", style: "bungalow", href: "/about" },
+  { id: "contact", label: "Contact", angle: 1.1, accent: "#EF7B23", style: "tower", href: "/contact" },
 ];
+
+const HOUSE_RADIUS = 14;
+
+/** Shared by HouseModel (to place itself) and HouseLabel (to project the floating nameplate at the same spot). */
+export function housePosition(house: House): [number, number, number] {
+  const x = Math.sin(house.angle) * HOUSE_RADIUS;
+  const z = -10 - Math.cos(house.angle) * HOUSE_RADIUS * 0.35;
+  return [x, 0, z];
+}

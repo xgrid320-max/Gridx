@@ -6,12 +6,13 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ScrollControls, useScroll } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
-import { ROOMS, TOTAL_PAGES } from "./content";
+import { HOUSES, ROOMS, TOTAL_PAGES } from "./content";
 import { ROOM_Z } from "./path";
 import { ExteriorPlaza, ExteriorPlazaTitleLogic, ExteriorPlazaTitleCard } from "./ExteriorPlaza";
 import { InteriorCorridor } from "./InteriorCorridor";
 import { RoomContentPanelLogic, RoomContentCard } from "./RoomContentPanel";
 import { RoomFurniture } from "./RoomFurniture";
+import { HouseLabelCard } from "./HouseLabel";
 import { FloatingXGhost } from "./FloatingXGhost";
 import { CameraRig } from "./CameraRig";
 import { useScreenProjector } from "./useScreenProjector";
@@ -116,9 +117,10 @@ type SceneRefs = {
   enterRef: Refs;
   finaleRef: Refs;
   roomRefs: Record<string, Refs>;
+  houseLabelRefs: Record<string, Refs>;
 };
 
-function Scene({ titleRef, enterRef, finaleRef, roomRefs }: SceneRefs) {
+function Scene({ titleRef, enterRef, finaleRef, roomRefs, houseLabelRefs }: SceneRefs) {
   const fogRef = useRef<THREE.Fog>(null);
 
   return (
@@ -138,7 +140,7 @@ function Scene({ titleRef, enterRef, finaleRef, roomRefs }: SceneRefs) {
           rather than patched around).
         */}
         <Suspense fallback={null}>
-          <ExteriorPlaza />
+          <ExteriorPlaza houseLabelRefs={houseLabelRefs} />
         </Suspense>
         <ExteriorPlazaTitleLogic domRef={titleRef} />
         <Suspense fallback={null}>
@@ -171,6 +173,16 @@ export function GridXExperience() {
     () => Object.fromEntries(ROOMS.map((room) => [room.id, { current: null } as { current: HTMLDivElement | null }])),
     []
   );
+  const houseLabelRefsObj = useMemo(
+    () =>
+      Object.fromEntries(
+        HOUSES.filter((house) => !house.isMain).map((house) => [
+          house.id,
+          { current: null } as { current: HTMLDivElement | null },
+        ])
+      ),
+    []
+  );
 
   return (
     <div className="relative h-screen w-full overflow-hidden border-b border-white/10 bg-navy-deep">
@@ -182,7 +194,13 @@ export function GridXExperience() {
         onCreated={({ gl }) => gl.setClearColor(new THREE.Color(SKY_COLOR))}
       >
         <Suspense fallback={null}>
-          <Scene titleRef={titleRef} enterRef={enterRef} finaleRef={finaleRef} roomRefs={roomRefsObj} />
+          <Scene
+            titleRef={titleRef}
+            enterRef={enterRef}
+            finaleRef={finaleRef}
+            roomRefs={roomRefsObj}
+            houseLabelRefs={houseLabelRefsObj}
+          />
         </Suspense>
       </Canvas>
 
@@ -194,6 +212,9 @@ export function GridXExperience() {
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <ExteriorPlazaTitleCard domRef={titleRef} />
         <EnterPromptCard domRef={enterRef} />
+        {HOUSES.filter((house) => !house.isMain).map((house) => (
+          <HouseLabelCard key={house.id} house={house} domRef={houseLabelRefsObj[house.id]} />
+        ))}
         {ROOMS.map((room) => (
           <RoomContentCard key={room.id} room={room} domRef={roomRefsObj[room.id]} />
         ))}
