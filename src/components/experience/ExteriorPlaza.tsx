@@ -1,9 +1,11 @@
 "use client";
 
-import { Html, Sky } from "@react-three/drei";
+import type { RefObject } from "react";
+import { Sky } from "@react-three/drei";
 import { HOUSES } from "./content";
 import { HouseModel } from "./HouseModel";
 import { TEXTURE_PATHS, useTiledTexture } from "./textures";
+import { useScreenProjector } from "./useScreenProjector";
 
 const TREE_POSITIONS: [number, number][] = [
   [-10, -2], [10, -2], [-16, -8], [16, -8], [-6, -14], [6, -14],
@@ -66,24 +68,21 @@ export function ExteriorPlaza() {
   );
 }
 
-/**
- * The plaza title, kept out of ExteriorPlaza itself and outside any
- * Suspense boundary: ExteriorPlaza suspends while its ground/house photo
- * textures load, and an <Html> portal unmounting mid-Suspense-resolution
- * is exactly what crashes drei on React 19 — so this Html never sits in
- * a subtree that can suspend.
- */
-export function ExteriorPlazaTitle() {
+/** Projects the plaza title's screen position every frame — the actual markup is ExteriorPlazaTitleCard, a plain DOM sibling of the Canvas. */
+export function ExteriorPlazaTitleLogic({ domRef }: { domRef: RefObject<HTMLDivElement | null> }) {
+  useScreenProjector([0, 6.8, 4], domRef);
+  return null;
+}
+
+export function ExteriorPlazaTitleCard({ domRef }: { domRef: RefObject<HTMLDivElement | null> }) {
   return (
-    <Html position={[0, 6.8, 4]} center distanceFactor={14} transform occlude={false}>
-      <div className="pointer-events-none select-none text-center">
-        <p className="font-mono text-[10px] uppercase tracking-[0.4em] text-orange drop-shadow">
-          A Studio You Can Walk Through
-        </p>
-        <p className="mt-1 font-display text-4xl font-bold text-white drop-shadow-lg">
-          GRID<span className="text-orange">X</span>
-        </p>
-      </div>
-    </Html>
+    <div ref={domRef} className="pointer-events-none absolute left-0 top-0 select-none text-center">
+      <p className="font-mono text-[10px] uppercase tracking-[0.4em] text-orange drop-shadow">
+        A Studio You Can Walk Through
+      </p>
+      <p className="mt-1 font-display text-4xl font-bold text-white drop-shadow-lg">
+        GRID<span className="text-orange">X</span>
+      </p>
+    </div>
   );
 }

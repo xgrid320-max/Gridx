@@ -16,8 +16,7 @@ export const TEXTURE_PATHS = {
 
 // Kick off loading as soon as this module does, so by the time ExteriorPlaza
 // and InteriorCorridor actually render, useTexture usually resolves from
-// cache instead of suspending — fewer Suspense mount/unmount cycles for
-// drei's <Html> portals to race against.
+// cache instead of suspending at all.
 useTexture.preload(Object.values(TEXTURE_PATHS));
 
 /**
