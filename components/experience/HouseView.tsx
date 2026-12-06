@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useTransform } from "framer-motion";
 import type { HouseDef } from "./houses";
 
 export default function HouseView({
@@ -13,6 +13,23 @@ export default function HouseView({
   onExit: () => void;
   children: React.ReactNode;
 }) {
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const bgX = useTransform(mx, [-0.5, 0.5], [18, -18]);
+  const bgY = useTransform(my, [-0.5, 0.5], [12, -12]);
+  const buildingX = useTransform(mx, [-0.5, 0.5], [-8, 8]);
+  const buildingY = useTransform(my, [-0.5, 0.5], [-6, 6]);
+
+  function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mx.set((e.clientX - rect.left) / rect.width - 0.5);
+    my.set((e.clientY - rect.top) / rect.height - 0.5);
+  }
+  function handleMouseLeave() {
+    mx.set(0);
+    my.set(0);
+  }
+
   return (
     <motion.div
       key={house.key}
@@ -30,25 +47,34 @@ export default function HouseView({
       </button>
 
       <div className="room-snap h-dvh w-full overflow-y-auto overflow-x-hidden no-scrollbar">
-        <section className="relative flex h-dvh w-full shrink-0 flex-col items-center justify-center overflow-hidden">
-          <Image
-            src={house.bgImage}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover opacity-30"
-            aria-hidden
-          />
+        <section
+          className="relative flex h-dvh w-full shrink-0 flex-col items-center justify-center overflow-hidden"
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+        >
+          <motion.div className="absolute inset-0 scale-110" style={{ x: bgX, y: bgY }}>
+            <Image
+              src={house.bgImage}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover"
+              aria-hidden
+            />
+          </motion.div>
           <div
             className="absolute inset-0"
             style={{
               background:
-                "radial-gradient(ellipse 70% 60% at 50% 55%, rgba(27,36,88,0.85) 0%, rgba(15,21,56,0.92) 55%, #0b0f2b 100%)",
+                "linear-gradient(to bottom, rgba(11,15,43,0.35) 0%, rgba(11,15,43,0.45) 40%, rgba(11,15,43,0.88) 75%, #0b0f2b 100%)",
             }}
           />
 
-          <div className="relative z-0 h-[42vh] w-[70vw] max-w-sm sm:h-[50vh] sm:max-w-md">
+          <motion.div
+            className="relative z-0 h-[42vh] w-[70vw] max-w-sm sm:h-[50vh] sm:max-w-md"
+            style={{ x: buildingX, y: buildingY }}
+          >
             <Image
               src={house.image}
               alt={house.label}
@@ -57,7 +83,7 @@ export default function HouseView({
               sizes="(max-width: 640px) 70vw, 400px"
               className="object-contain object-bottom drop-shadow-[0_30px_30px_rgba(0,0,0,0.5)]"
             />
-          </div>
+          </motion.div>
 
           <div className="pointer-events-none absolute inset-0 z-10 flex">
             <motion.div

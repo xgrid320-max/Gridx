@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useTransform } from "framer-motion";
 import { HOUSES, type HouseKey } from "./houses";
 
 type Layout = { leftPct: number; widthVw: number; maxPx: number };
@@ -36,6 +36,25 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
   const [zooming, setZooming] = useState(false);
   const [origin, setOrigin] = useState("50% 85%");
 
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const farX = useTransform(mx, [-0.5, 0.5], [10, -10]);
+  const farY = useTransform(my, [-0.5, 0.5], [8, -8]);
+  const midX = useTransform(mx, [-0.5, 0.5], [26, -26]);
+  const midY = useTransform(my, [-0.5, 0.5], [18, -18]);
+  const logoX = useTransform(mx, [-0.5, 0.5], [40, -40]);
+  const logoY = useTransform(my, [-0.5, 0.5], [26, -26]);
+
+  function handleSceneMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mx.set((e.clientX - rect.left) / rect.width - 0.5);
+    my.set((e.clientY - rect.top) / rect.height - 0.5);
+  }
+  function handleSceneMouseLeave() {
+    mx.set(0);
+    my.set(0);
+  }
+
   function handleEnter(key: HouseKey, el: HTMLElement) {
     const sceneRect = sceneRef.current?.getBoundingClientRect();
     const elRect = el.getBoundingClientRect();
@@ -56,6 +75,8 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
       className="relative h-dvh w-full overflow-hidden"
+      onMouseMove={handleSceneMouseMove}
+      onMouseLeave={handleSceneMouseLeave}
     >
       <motion.div
         ref={sceneRef}
@@ -72,10 +93,12 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
               "radial-gradient(ellipse 70% 55% at 50% 72%, #2a3574 0%, #182254 38%, #0b0f2b 78%)",
           }}
         />
-        {/* big bold brand grid, GridX's whole pun, large across the sky */}
-        <div
-          className="absolute inset-0 opacity-[0.16]"
+        {/* big bold brand grid, GridX's whole pun, large across the sky — far parallax layer */}
+        <motion.div
+          className="absolute -inset-10 opacity-[0.16]"
           style={{
+            x: farX,
+            y: farY,
             backgroundImage:
               "linear-gradient(rgba(247,248,252,0.9) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(247,248,252,0.9) 1.5px, transparent 1.5px)",
             backgroundSize: "64px 64px",
@@ -84,9 +107,11 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
               "linear-gradient(to bottom, transparent, black 15%, black 70%, transparent)",
           }}
         />
-        <div
-          className="absolute inset-0 opacity-25"
+        <motion.div
+          className="absolute -inset-10 opacity-25"
           style={{
+            x: farX,
+            y: farY,
             backgroundImage:
               "linear-gradient(rgba(240,121,31,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(240,121,31,0.8) 1px, transparent 1px)",
             backgroundSize: "16px 16px",
@@ -103,8 +128,20 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
           }}
         />
 
-        {/* floating math + drafting-tool marks — static, no motion, orange/white */}
-        <div className="pointer-events-none absolute inset-0 hidden sm:block">
+        {/* big GridX watermark, floating in the sky — midground parallax */}
+        <motion.div
+          className="pointer-events-none absolute left-1/2 top-[8%] -translate-x-1/2 opacity-[0.1]"
+          style={{ x: logoX, y: logoY, width: "min(70vw, 900px)", aspectRatio: 1016 / 280 }}
+          aria-hidden
+        >
+          <Image src="/images/brand/gridx-logo.png" alt="" fill sizes="900px" className="object-contain" />
+        </motion.div>
+
+        {/* floating math + drafting-tool marks — midground parallax, orange/white */}
+        <motion.div
+          className="pointer-events-none absolute inset-0 hidden sm:block"
+          style={{ x: midX, y: midY }}
+        >
           {MATH_MARKS.map((m, i) => (
             <span
               key={i}
@@ -139,7 +176,7 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
             <rect x="6" y="6" width="36" height="36" rx="2" stroke="currentColor" strokeWidth="1.5" />
             <path d="M6 18h36M6 30h36M18 6v36M30 6v36" stroke="currentColor" strokeWidth="1" />
           </svg>
-        </div>
+        </motion.div>
 
         {/* ground */}
         <div className="absolute inset-x-0 bottom-0 h-[34%] overflow-hidden">
