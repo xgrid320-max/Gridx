@@ -14,6 +14,12 @@ export const TEXTURE_PATHS = {
   woodFloor: "/textures/wood_floor_1k.jpg",
 } as const;
 
+// Kick off loading as soon as this module does, so by the time ExteriorPlaza
+// and InteriorCorridor actually render, useTexture usually resolves from
+// cache instead of suspending — fewer Suspense mount/unmount cycles for
+// drei's <Html> portals to race against.
+useTexture.preload(Object.values(TEXTURE_PATHS));
+
 /**
  * Loads a texture and sets it to tile repeatX/repeatY times. `useTexture`
  * caches and shares one texture object per path, so it's cloned before any

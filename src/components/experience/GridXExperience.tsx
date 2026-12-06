@@ -8,7 +8,7 @@ import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { ROOMS, TOTAL_PAGES } from "./content";
 import { ROOM_Z } from "./path";
-import { ExteriorPlaza } from "./ExteriorPlaza";
+import { ExteriorPlaza, ExteriorPlazaTitle } from "./ExteriorPlaza";
 import { InteriorCorridor } from "./InteriorCorridor";
 import { RoomContentPanel } from "./RoomContentPanel";
 import { RoomFurniture } from "./RoomFurniture";
@@ -113,8 +113,21 @@ function Scene() {
       <ScrollControls pages={TOTAL_PAGES} damping={0.25}>
         <ThemeBridge fogRef={fogRef} />
         <CameraRig />
-        <ExteriorPlaza />
-        <InteriorCorridor />
+        {/*
+          Only the texture-loading geometry sits inside Suspense. Every
+          <Html> overlay below (title, prompts, content cards, finale)
+          stays permanently mounted outside it — if they were inside a
+          boundary that suspends/resolves, drei's Html portal unmounting
+          mid-resolution is exactly what crashes React 19 ("Attempted to
+          synchronously unmount a root while React was already rendering").
+        */}
+        <Suspense fallback={null}>
+          <ExteriorPlaza />
+        </Suspense>
+        <ExteriorPlazaTitle />
+        <Suspense fallback={null}>
+          <InteriorCorridor />
+        </Suspense>
         <EnterPrompt />
         {ROOMS.map((room) => (
           <RoomFurniture key={`furniture-${room.id}`} room={room} />

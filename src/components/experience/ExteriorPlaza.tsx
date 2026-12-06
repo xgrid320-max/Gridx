@@ -62,17 +62,28 @@ export function ExteriorPlaza() {
       {HOUSES.map((house) => (
         <HouseModel key={house.id} house={house} />
       ))}
-
-      <Html position={[0, 6.8, 4]} center distanceFactor={14} transform occlude={false}>
-        <div className="pointer-events-none select-none text-center">
-          <p className="font-mono text-[10px] uppercase tracking-[0.4em] text-orange drop-shadow">
-            A Studio You Can Walk Through
-          </p>
-          <p className="mt-1 font-display text-4xl font-bold text-white drop-shadow-lg">
-            GRID<span className="text-orange">X</span>
-          </p>
-        </div>
-      </Html>
     </group>
+  );
+}
+
+/**
+ * The plaza title, kept out of ExteriorPlaza itself and outside any
+ * Suspense boundary: ExteriorPlaza suspends while its ground/house photo
+ * textures load, and an <Html> portal unmounting mid-Suspense-resolution
+ * is exactly what crashes drei on React 19 — so this Html never sits in
+ * a subtree that can suspend.
+ */
+export function ExteriorPlazaTitle() {
+  return (
+    <Html position={[0, 6.8, 4]} center distanceFactor={14} transform occlude={false}>
+      <div className="pointer-events-none select-none text-center">
+        <p className="font-mono text-[10px] uppercase tracking-[0.4em] text-orange drop-shadow">
+          A Studio You Can Walk Through
+        </p>
+        <p className="mt-1 font-display text-4xl font-bold text-white drop-shadow-lg">
+          GRID<span className="text-orange">X</span>
+        </p>
+      </div>
+    </Html>
   );
 }
