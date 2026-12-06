@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useRef } from "react";
+import { Suspense, useMemo, useRef, type RefObject } from "react";
 import Link from "next/link";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, ScrollControls, useScroll } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
@@ -71,14 +71,47 @@ function FinalePanel() {
   );
 }
 
+function smoothstep(x: number, edge0: number, edge1: number) {
+  const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+const SKY_COLOR = "#E8E2D6";
+const SITE_NAVY = "#0f1838"; // --navy-deep, so the floor of the page below picks up exactly where the scene left off
+
+/**
+ * The experience IS the homepage, not an intro to it — so its colors fade
+ * from daylight into the site's own navy as you walk deeper in, instead of
+ * cutting hard into the 2D navy sections the moment you scroll past it.
+ */
+function ThemeBridge({ fogRef }: { fogRef: RefObject<THREE.Fog | null> }) {
+  const scroll = useScroll();
+  const { gl } = useThree();
+  const warm = useMemo(() => new THREE.Color(SKY_COLOR), []);
+  const deep = useMemo(() => new THREE.Color(SITE_NAVY), []);
+  const current = useMemo(() => new THREE.Color(), []);
+
+  useFrame(() => {
+    const t = smoothstep(scroll.offset, 0.32, 0.95);
+    current.copy(warm).lerp(deep, t);
+    gl.setClearColor(current);
+    if (fogRef.current) fogRef.current.color.copy(current);
+  });
+
+  return null;
+}
+
 function Scene() {
+  const fogRef = useRef<THREE.Fog>(null);
+
   return (
     <>
-      <fog attach="fog" args={["#E8E2D6", 12, 70]} />
+      <fog ref={fogRef} attach="fog" args={[SKY_COLOR, 12, 70]} />
       <ambientLight intensity={0.6} color="#FFF3E0" />
       <hemisphereLight args={["#BFD9F0", "#8A5A33", 0.45]} />
 
       <ScrollControls pages={TOTAL_PAGES} damping={0.25}>
+        <ThemeBridge fogRef={fogRef} />
         <CameraRig />
         <ExteriorPlaza />
         <InteriorCorridor />
@@ -109,35 +142,12 @@ export function GridXExperience() {
         dpr={[1, 1.5]}
         gl={{ antialias: true, powerPreference: "high-performance" }}
         camera={{ fov: 55, near: 0.1, far: 100, position: [0, 5.5, 16] }}
-        onCreated={({ gl }) => gl.setClearColor(new THREE.Color("#E8E2D6"))}
+        onCreated={({ gl }) => gl.setClearColor(new THREE.Color(SKY_COLOR))}
       >
         <Suspense fallback={null}>
           <Scene />
         </Suspense>
       </Canvas>
-
-      <SkipButton />
-    </div>
-  );
-}
-
-function SkipButton() {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-
-  function handleSkip() {
-    const root = wrapperRef.current?.parentElement; // the experience's own h-screen wrapper
-    const top = (root?.getBoundingClientRect().bottom ?? window.innerHeight) + window.scrollY;
-    window.scrollTo({ top, behavior: "smooth" });
-  }
-
-  return (
-    <div ref={wrapperRef} className="absolute bottom-6 right-6 z-10">
-      <button
-        onClick={handleSkip}
-        className="border border-white/20 bg-navy-deep/70 px-4 py-2 font-mono text-[10px] uppercase tracking-widest text-ink-secondary backdrop-blur transition hover:border-orange hover:text-orange"
-      >
-        Skip Intro ↓
-      </button>
     </div>
   );
 }
