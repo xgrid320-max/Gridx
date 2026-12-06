@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+:root {
+  /* GridX brand — sampled from the production logo, do not round these off */
+  --navy: #17224f;
+  --navy-elevated: #1d2c5c;
+  --navy-deep: #0f1838;
+  --orange: #ef7b23;
+  --orange-soft: rgba(239, 123, 35, 0.45);
+  --white: #ffffff;
+  --ink-secondary: #b9c2db;
+  --grey-panel: #eaeaE7;
+
+  --background: var(--navy);
+  --foreground: var(--white);
+
+  --font-display: var(--font-space-grotesk);
+  --font-mono: var(--font-jetbrains-mono);
+  --font-signature: var(--font-caveat);
+}
+
+@theme inline {
+  --color-navy: var(--navy);
+  --color-navy-elevated: var(--navy-elevated);
+  --color-navy-deep: var(--navy-deep);
+  --color-orange: var(--orange);
+  --color-white: var(--white);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-grey-panel: var(--grey-panel);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+  --font-signature: var(--font-signature);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-display), "Space Grotesk", Arial, sans-serif;
+}
+
+/* Sharp, structural selection color instead of default blue */
+::selection {
+  background: var(--orange);
+  color: var(--navy-deep);
+}
+
+/* Hairline scrollbar to match the drafting-table aesthetic */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--navy-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--navy-elevated);
+  border: 2px solid var(--navy-deep);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--orange);
+}
+
+/* Idle drift paths for the floating MagneticX instances */
+@keyframes gridx-drift-0 {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(14px, -20px); }
+}
+@keyframes gridx-drift-1 {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-18px, 14px); }
+}
+@keyframes gridx-drift-2 {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(10px, 18px); }
+}
+.gridx-drift-0 { animation-name: gridx-drift-0; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.gridx-drift-1 { animation-name: gridx-drift-1; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.gridx-drift-2 { animation-name: gridx-drift-2; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+
+.gx-input {
+  width: 100%;
+  background: var(--navy-deep);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 0.75rem 1rem;
+  color: var(--white);
+  font-family: var(--font-display), sans-serif;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.gx-input:focus {
+  border-color: var(--orange);
+}
+.gx-input::placeholder {
+  color: var(--ink-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .gridx-drift-0, .gridx-drift-1, .gridx-drift-2 {
+    animation: none !important;
+  }
+}
