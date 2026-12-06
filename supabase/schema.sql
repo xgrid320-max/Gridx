@@ -66,3 +66,11 @@ grant insert on public.contact_messages to anon, authenticated;
 -- never granted to service_role, so the admin dashboard's writes 403 — fix that too.
 grant select, insert, update, delete on public.projects, public.products to service_role;
 grant select, insert, update, delete on public.services, public.site_settings, public.contact_messages to service_role;
+
+-- a project can now also have a video, uploaded from the admin dashboard
+alter table public.projects add column if not exists video_url text;
+
+-- ---------- storage bucket for admin-uploaded images/videos ----------
+insert into storage.buckets (id, name, public)
+values ('media', 'media', true)
+on conflict (id) do update set public = true;

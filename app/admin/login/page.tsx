@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useActionState } from "react";
 import { login, type LoginState } from "../actions";
 
@@ -12,6 +13,9 @@ export default function AdminLoginPage() {
         action={formAction}
         className="w-full max-w-sm rounded-2xl border border-white/10 bg-gx-navy-deep p-8"
       >
+        <div className="relative mx-auto mb-6 h-10 w-32">
+          <Image src="/images/brand/gridx-logo.png" alt="GridX" fill sizes="128px" className="object-contain" />
+        </div>
         <h1 className="text-lg font-semibold">GridX Admin</h1>
         <p className="mt-1 text-sm text-gx-white/50">Enter the admin password to continue.</p>
         <input

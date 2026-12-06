@@ -11,6 +11,7 @@ export type Project = {
   is_lightbox: boolean;
   before_image_url: string | null;
   after_image_url: string | null;
+  video_url: string | null;
   featured: boolean;
   sort_order: number;
   created_at: string;

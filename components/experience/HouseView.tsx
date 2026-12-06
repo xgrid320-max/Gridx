@@ -24,18 +24,27 @@ export default function HouseView({
     >
       <button
         onClick={onExit}
-        className="fixed left-4 top-4 z-50 flex items-center gap-2 rounded-full border border-white/15 bg-gx-navy-deep/80 px-4 py-2 text-xs font-medium tracking-wide text-gx-white/90 backdrop-blur transition hover:border-gx-orange hover:text-gx-orange sm:left-6 sm:top-6"
+        className="fixed left-4 top-4 z-50 flex items-center gap-2 rounded-full border-2 border-gx-orange bg-gx-navy-deep px-5 py-2.5 text-sm font-bold tracking-wide text-white shadow-[0_8px_20px_rgba(0,0,0,0.5)] transition hover:bg-gx-orange hover:text-gx-navy-deep sm:left-6 sm:top-6"
       >
         <span aria-hidden>←</span> Exit
       </button>
 
       <div className="room-snap h-dvh w-full overflow-y-auto overflow-x-hidden no-scrollbar">
         <section className="relative flex h-dvh w-full shrink-0 flex-col items-center justify-center overflow-hidden">
+          <Image
+            src={house.bgImage}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover opacity-30"
+            aria-hidden
+          />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "radial-gradient(ellipse 70% 60% at 50% 55%, #1b2458 0%, #0f1538 55%, #0b0f2b 100%)",
+                "radial-gradient(ellipse 70% 60% at 50% 55%, rgba(27,36,88,0.85) 0%, rgba(15,21,56,0.92) 55%, #0b0f2b 100%)",
             }}
           />
 

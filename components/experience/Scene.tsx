@@ -14,10 +14,19 @@ const LAYOUT: Partial<Record<HouseKey, Layout>> = {
   contact: { leftPct: 85, widthVw: 17, maxPx: 260 },
 };
 
-const HQ_LAYOUT = { leftPct: 50, widthVw: 24, maxPx: 400 };
+const HQ_LAYOUT = { leftPct: 50, widthVw: 26, maxPx: 460 };
 
-const MOBILE_HQ = { widthVw: 46, maxPx: 220 };
-const MOBILE_ROW = { widthVw: 34, maxPx: 160 };
+const MOBILE_HQ = { widthVw: 50, maxPx: 240 };
+const MOBILE_ROW = { widthVw: 36, maxPx: 170 };
+
+const MATH_MARKS = [
+  { glyph: "∑", top: "16%", left: "8%", size: "3.5rem", rotate: -8 },
+  { glyph: "π", top: "62%", left: "6%", size: "2.75rem", rotate: 6 },
+  { glyph: "√", top: "22%", left: "88%", size: "3rem", rotate: 10 },
+  { glyph: "∞", top: "58%", left: "91%", size: "2.5rem", rotate: -6 },
+  { glyph: "°", top: "10%", left: "48%", size: "2rem", rotate: 0 },
+  { glyph: "×", top: "40%", left: "4%", size: "2.25rem", rotate: 14 },
+];
 
 const HQ_HOUSE = HOUSES.find((h) => h.isHQ)!;
 const ROW_HOUSES = HOUSES.filter((h) => !h.isHQ);
@@ -63,13 +72,27 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
               "radial-gradient(ellipse 70% 55% at 50% 72%, #2a3574 0%, #182254 38%, #0b0f2b 78%)",
           }}
         />
+        {/* big bold brand grid, GridX's whole pun, large across the sky */}
         <div
-          className="absolute inset-0 opacity-40"
+          className="absolute inset-0 opacity-[0.16]"
           style={{
-            backgroundImage: "radial-gradient(rgba(255,255,255,0.5) 1px, transparent 1px)",
-            backgroundSize: "3px 3px",
-            maskImage: "linear-gradient(to bottom, black, transparent 60%)",
-            WebkitMaskImage: "linear-gradient(to bottom, black, transparent 60%)",
+            backgroundImage:
+              "linear-gradient(rgba(247,248,252,0.9) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(247,248,252,0.9) 1.5px, transparent 1.5px)",
+            backgroundSize: "64px 64px",
+            maskImage: "linear-gradient(to bottom, transparent, black 15%, black 70%, transparent)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, transparent, black 15%, black 70%, transparent)",
+          }}
+        />
+        <div
+          className="absolute inset-0 opacity-25"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(240,121,31,0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(240,121,31,0.8) 1px, transparent 1px)",
+            backgroundSize: "16px 16px",
+            maskImage: "linear-gradient(to bottom, transparent, black 25%, black 55%, transparent)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, transparent, black 25%, black 55%, transparent)",
           }}
         />
         <div
@@ -79,6 +102,44 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
               "radial-gradient(ellipse 40% 100% at 50% 100%, rgba(240,121,31,0.35), transparent 70%)",
           }}
         />
+
+        {/* floating math + drafting-tool marks — static, no motion, orange/white */}
+        <div className="pointer-events-none absolute inset-0 hidden sm:block">
+          {MATH_MARKS.map((m, i) => (
+            <span
+              key={i}
+              className="absolute font-serif text-gx-white/15"
+              style={{
+                top: m.top,
+                left: m.left,
+                fontSize: m.size,
+                transform: `rotate(${m.rotate}deg)`,
+                color: i % 2 === 0 ? "rgba(240,121,31,0.22)" : "rgba(247,248,252,0.18)",
+              }}
+              aria-hidden
+            >
+              {m.glyph}
+            </span>
+          ))}
+          <svg
+            className="absolute left-[18%] top-[14%] h-14 w-14 text-gx-orange/25"
+            viewBox="0 0 48 48"
+            fill="none"
+            aria-hidden
+          >
+            <path d="M24 6l14 34M24 6L10 40" stroke="currentColor" strokeWidth="1.5" />
+            <circle cx="24" cy="6" r="3" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+          <svg
+            className="absolute right-[14%] top-[34%] h-16 w-16 text-gx-white/15"
+            viewBox="0 0 48 48"
+            fill="none"
+            aria-hidden
+          >
+            <rect x="6" y="6" width="36" height="36" rx="2" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M6 18h36M6 30h36M18 6v36M30 6v36" stroke="currentColor" strokeWidth="1" />
+          </svg>
+        </div>
 
         {/* ground */}
         <div className="absolute inset-x-0 bottom-0 h-[34%] overflow-hidden">
@@ -99,29 +160,26 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
 
         {/* header */}
         <div className="absolute inset-x-0 top-6 z-10 flex flex-col items-center px-4 sm:top-10">
-          <div className="relative h-8 w-8 shrink-0 sm:h-11 sm:w-11">
+          <div className="relative h-10 w-28 shrink-0 sm:h-14 sm:w-40">
             <Image
-              src="/images/brand/gridx-logo.jpg"
+              src="/images/brand/gridx-logo.png"
               alt="GridX"
               fill
-              sizes="44px"
-              className="rounded-lg object-cover"
+              sizes="160px"
+              className="object-contain"
               priority
             />
           </div>
-          <h1 className="mt-2 text-center text-sm font-semibold tracking-tight sm:mt-3 sm:text-lg">
-            GridX <span className="font-normal text-gx-white/50">— Creative Design and Advert</span>
-          </h1>
-          <p className="mt-1 text-center text-[11px] text-gx-white/40 sm:text-xs">
+          <p className="mt-2 text-center text-sm font-semibold text-gx-white/80 sm:text-base">
             Pick a building to step inside
           </p>
         </div>
 
         {/* desktop diorama */}
-        <div className="hidden md:contents">
+        <div className="hidden lg:contents">
           <button
             onClick={(e) => handleEnter(HQ_HOUSE.key, e.currentTarget)}
-            className="absolute bottom-[29%] -translate-x-1/2 focus:outline-none"
+            className="group absolute bottom-[29%] -translate-x-1/2 focus:outline-none"
             style={{ left: `${HQ_LAYOUT.leftPct}%` }}
             aria-label={`${HQ_HOUSE.label} — ${HQ_HOUSE.tagline}`}
           >
@@ -132,10 +190,9 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
               widthVw={HQ_LAYOUT.widthVw}
               maxPx={HQ_LAYOUT.maxPx}
               glow
+              floatDuration={5.5}
             />
-            <p className="mt-2 text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-gx-orange">
-              {HQ_HOUSE.label}
-            </p>
+            <HouseLabel label={HQ_HOUSE.label} tagline={HQ_HOUSE.tagline} big />
           </button>
 
           {ROW_HOUSES.map((house, i) => {
@@ -144,9 +201,9 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
               <motion.button
                 key={house.key}
                 onClick={(e) => handleEnter(house.key, e.currentTarget)}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 + i * 0.1, duration: 0.5 }}
+                initial={{ opacity: 0, y: 30, scale: 0.85 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ delay: 0.5 + i * 0.12, duration: 0.6, type: "spring", bounce: 0.35 }}
                 className="group absolute bottom-[8%] -translate-x-1/2 text-center focus:outline-none"
                 style={{ left: `${layout.leftPct}%` }}
               >
@@ -156,19 +213,19 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
                   ratio={house.ratio}
                   widthVw={layout.widthVw}
                   maxPx={layout.maxPx}
+                  floatDuration={4 + i * 0.6}
                 />
-                <p className="mt-2 text-sm font-semibold">{house.label}</p>
-                <p className="text-[10px] text-gx-white/50">{house.tagline}</p>
+                <HouseLabel label={house.label} tagline={house.tagline} />
               </motion.button>
             );
           })}
         </div>
 
         {/* mobile / tablet: a flowing layout instead of the absolute diorama, so nothing overlaps */}
-        <div className="absolute inset-0 flex flex-col items-center gap-7 overflow-y-auto overflow-x-hidden pb-8 pt-28 no-scrollbar md:hidden">
+        <div className="absolute inset-0 flex flex-col items-center gap-9 overflow-y-auto overflow-x-hidden pb-10 pt-28 no-scrollbar lg:hidden">
           <button
             onClick={(e) => handleEnter(HQ_HOUSE.key, e.currentTarget)}
-            className="flex shrink-0 flex-col items-center focus:outline-none"
+            className="group flex shrink-0 flex-col items-center focus:outline-none"
             aria-label={`${HQ_HOUSE.label} — ${HQ_HOUSE.tagline}`}
           >
             <BuildingCutout
@@ -178,22 +235,22 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
               widthVw={MOBILE_HQ.widthVw}
               maxPx={MOBILE_HQ.maxPx}
               glow
+              floatDuration={5.5}
             />
-            <p className="mt-2 text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-gx-orange">
-              {HQ_HOUSE.label}
-            </p>
+            <HouseLabel label={HQ_HOUSE.label} tagline={HQ_HOUSE.tagline} big />
           </button>
 
-          <div className="w-full shrink-0 overflow-x-auto overflow-y-hidden px-6 no-scrollbar">
-            <div className="flex w-max snap-x snap-mandatory gap-6 px-2">
+          <div className="w-full shrink-0 overflow-x-auto overflow-y-hidden px-6 pb-4 no-scrollbar">
+            <div className="flex w-max snap-x snap-mandatory items-start gap-7 px-2">
               {ROW_HOUSES.map((house, i) => (
                 <motion.button
                   key={house.key}
                   onClick={(e) => handleEnter(house.key, e.currentTarget)}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 + i * 0.1, duration: 0.5 }}
+                  initial={{ opacity: 0, y: 30, scale: 0.85 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ delay: 0.5 + i * 0.12, duration: 0.6, type: "spring", bounce: 0.35 }}
                   className="group flex shrink-0 snap-center flex-col items-center text-center focus:outline-none"
+                  style={{ marginTop: `${i * 18}px` }}
                 >
                   <BuildingCutout
                     src={house.image}
@@ -201,9 +258,9 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
                     ratio={house.ratio}
                     widthVw={MOBILE_ROW.widthVw}
                     maxPx={MOBILE_ROW.maxPx}
+                    floatDuration={4 + i * 0.6}
                   />
-                  <p className="mt-2 text-xs font-semibold">{house.label}</p>
-                  <p className="text-[10px] text-gx-white/50">{house.tagline}</p>
+                  <HouseLabel label={house.label} tagline={house.tagline} />
                 </motion.button>
               ))}
             </div>
@@ -214,6 +271,30 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
   );
 }
 
+function HouseLabel({ label, tagline, big }: { label: string; tagline: string; big?: boolean }) {
+  return (
+    <div
+      className={`mt-3 inline-flex flex-col items-center rounded-xl border-2 border-gx-orange bg-gx-navy-deep/95 shadow-[0_8px_28px_rgba(0,0,0,0.6)] backdrop-blur-sm transition-all duration-300 group-hover:border-gx-white group-hover:shadow-[0_0_24px_rgba(240,121,31,0.55)] ${
+        big ? "px-6 py-3" : "px-4 py-2.5"
+      }`}
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(240,121,31,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(240,121,31,0.16) 1px, transparent 1px)",
+        backgroundSize: "9px 9px",
+      }}
+    >
+      <p
+        className={`font-extrabold uppercase tracking-wide text-white ${
+          big ? "text-xl sm:text-2xl" : "text-base sm:text-lg"
+        }`}
+      >
+        {label}
+      </p>
+      <p className={`font-semibold text-gx-orange ${big ? "text-sm" : "text-xs"}`}>{tagline}</p>
+    </div>
+  );
+}
+
 function BuildingCutout({
   src,
   alt,
@@ -221,6 +302,7 @@ function BuildingCutout({
   widthVw,
   maxPx,
   glow,
+  floatDuration = 4.5,
 }: {
   src: string;
   alt: string;
@@ -228,13 +310,18 @@ function BuildingCutout({
   widthVw: number;
   maxPx: number;
   glow?: boolean;
+  floatDuration?: number;
 }) {
   return (
-    <div
-      className="relative transition-transform duration-300 group-hover:-translate-y-1.5"
+    <motion.div
+      animate={{ y: [0, -10, 0] }}
+      transition={{ duration: floatDuration, repeat: Infinity, ease: "easeInOut" }}
+      className="relative transition-transform duration-300 group-hover:scale-[1.07] group-hover:-translate-y-2"
       style={{ width: `clamp(96px, ${widthVw}vw, ${maxPx}px)`, aspectRatio: ratio }}
     >
-      {glow && <div className="absolute -inset-4 -z-10 rounded-full bg-gx-orange/10 blur-2xl" />}
+      {glow && (
+        <div className="absolute -inset-6 -z-10 rounded-full bg-gx-orange/20 blur-3xl transition-opacity duration-300 group-hover:bg-gx-orange/35" />
+      )}
       <Image
         src={src}
         alt={alt}
@@ -246,6 +333,6 @@ function BuildingCutout({
         className="absolute -bottom-1 left-1/2 h-2 w-[70%] -translate-x-1/2 rounded-full bg-black/50 blur-sm"
         aria-hidden
       />
-    </div>
+    </motion.div>
   );
 }

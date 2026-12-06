@@ -15,14 +15,14 @@ export default function Preloader() {
         initial={{ scale: 0.85, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className="relative h-20 w-20 sm:h-24 sm:w-24"
+        className="relative h-16 w-44 sm:h-20 sm:w-52"
       >
         <Image
-          src="/images/brand/gridx-logo.jpg"
+          src="/images/brand/gridx-logo.png"
           alt="GridX"
           fill
-          sizes="96px"
-          className="rounded-xl object-cover"
+          sizes="208px"
+          className="object-contain"
           priority
         />
       </motion.div>

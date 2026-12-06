@@ -53,6 +53,14 @@ export default function ProjectModal({
               <p className="mt-4 text-sm leading-relaxed text-gx-white/70 sm:text-base">
                 {project.description}
               </p>
+              {project.video_url && (
+                <video
+                  src={project.video_url}
+                  controls
+                  playsInline
+                  className="mt-6 w-full rounded-lg border border-white/10"
+                />
+              )}
               {project.gallery.length > 1 && (
                 <div className="mt-6 grid grid-cols-3 gap-2">
                   {project.gallery.map((src, i) => (

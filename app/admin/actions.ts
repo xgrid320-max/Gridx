@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { uploadMediaFile, uploadMediaFiles } from "@/lib/supabase/storage";
 import { checkPassword, createSessionToken, COOKIE_NAME, MAX_AGE_SECONDS } from "@/lib/admin-auth";
 import { slugify, splitList } from "@/lib/format";
 
@@ -43,14 +44,20 @@ export async function logout() {
 export async function saveProject(formData: FormData) {
   const id = String(formData.get("id") || "");
   const title = String(formData.get("title") || "");
+
+  const uploadedCover = await uploadMediaFile(formData.get("cover_image_file") as File | null, "projects");
+  const uploadedGallery = await uploadMediaFiles(formData.getAll("gallery_files") as File[], "projects");
+  const uploadedVideo = await uploadMediaFile(formData.get("video_file") as File | null, "projects");
+
   const payload = {
     slug: slugify(String(formData.get("slug") || title)),
     title,
     category: String(formData.get("category") || ""),
     location: String(formData.get("location") || ""),
     year: Number(formData.get("year")) || new Date().getFullYear(),
-    cover_image_url: String(formData.get("cover_image_url") || ""),
-    gallery: splitList(String(formData.get("gallery") || "")),
+    cover_image_url: uploadedCover || String(formData.get("cover_image_url") || ""),
+    gallery: [...splitList(String(formData.get("gallery") || "")), ...uploadedGallery],
+    video_url: uploadedVideo || String(formData.get("video_url") || "") || null,
     description: String(formData.get("description") || ""),
     is_lightbox: formData.get("is_lightbox") === "on",
     before_image_url: String(formData.get("before_image_url") || "") || null,
