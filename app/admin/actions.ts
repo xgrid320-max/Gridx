@@ -85,12 +85,15 @@ export async function deleteProject(formData: FormData) {
 export async function saveProduct(formData: FormData) {
   const id = String(formData.get("id") || "");
   const name = String(formData.get("name") || "");
+
+  const uploadedImages = await uploadMediaFiles(formData.getAll("image_files") as File[], "products");
+
   const payload = {
     slug: slugify(String(formData.get("slug") || name)),
     name,
     category: String(formData.get("category") || ""),
     price_etb: Number(formData.get("price_etb")) || 0,
-    images: splitList(String(formData.get("images") || "")),
+    images: [...splitList(String(formData.get("images") || "")), ...uploadedImages],
     sizes: splitList(String(formData.get("sizes") || "")),
     colors: splitList(String(formData.get("colors") || "")),
     description: String(formData.get("description") || ""),
@@ -117,11 +120,14 @@ export async function deleteProduct(formData: FormData) {
 export async function saveService(formData: FormData) {
   const id = String(formData.get("id") || "");
   const title = String(formData.get("title") || "");
+
+  const uploadedImage = await uploadMediaFile(formData.get("image_file") as File | null, "services");
+
   const payload = {
     slug: slugify(String(formData.get("slug") || title)),
     title,
     description: String(formData.get("description") || ""),
-    image_url: String(formData.get("image_url") || ""),
+    image_url: uploadedImage || String(formData.get("image_url") || ""),
     sort_order: Number(formData.get("sort_order")) || 0,
   };
 

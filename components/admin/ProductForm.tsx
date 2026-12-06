@@ -1,22 +1,28 @@
 import { saveProduct, deleteProduct } from "@/app/admin/actions";
-import { Field, TextArea, Checkbox } from "./Fields";
+import { Field, TextArea, Checkbox, FileField } from "./Fields";
 import ConfirmSubmitButton from "./ConfirmSubmitButton";
 import type { Product } from "@/lib/supabase/types";
 
 export default function ProductForm({ product }: { product?: Product }) {
   return (
     <div className="space-y-3">
-      <form action={saveProduct} className="grid gap-3 sm:grid-cols-2">
+      <form action={saveProduct} className="grid gap-3 sm:grid-cols-2" encType="multipart/form-data">
         {product && <input type="hidden" name="id" value={product.id} />}
         <Field label="Name" name="name" defaultValue={product?.name} required />
         <Field label="Slug (optional, auto from name)" name="slug" defaultValue={product?.slug} />
         <Field label="Category" name="category" defaultValue={product?.category} required />
         <Field label="Price (ETB)" name="price_etb" type="number" defaultValue={product?.price_etb} required />
         <Field
-          label="Image URLs (comma separated)"
+          label="Image URLs (comma separated, or upload below)"
           name="images"
           defaultValue={product?.images?.join(", ")}
-          required
+        />
+        <FileField
+          label="Upload product images"
+          name="image_files"
+          accept="image/*"
+          multiple
+          hint="Added on top of the URLs above."
         />
         <Field label="Sizes (comma separated)" name="sizes" defaultValue={product?.sizes?.join(", ")} />
         <Field label="Colors (comma separated)" name="colors" defaultValue={product?.colors?.join(", ")} />
