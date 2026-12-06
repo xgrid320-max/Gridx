@@ -1,10 +1,17 @@
 import { WorkGrid } from "@/components/work/WorkGrid";
 import { getProjects } from "@/lib/supabase/queries";
+import type { ProjectCategory } from "@/lib/types";
 
 export const metadata = { title: "Our Work — GridX Creatives" };
 
-export default async function WorkPage() {
+const VALID_CATEGORIES: ProjectCategory[] = ["lightboxes", "signage", "interiors", "banners", "branding", "apparel"];
+
+export default async function WorkPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
   const projects = await getProjects();
+  const { category } = await searchParams;
+  const initialCategory = VALID_CATEGORIES.includes(category as ProjectCategory)
+    ? (category as ProjectCategory)
+    : "all";
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-20">
@@ -17,7 +24,7 @@ export default async function WorkPage() {
       </p>
 
       <div className="mt-12">
-        <WorkGrid projects={projects} />
+        <WorkGrid projects={projects} initialCategory={initialCategory} />
       </div>
     </div>
   );

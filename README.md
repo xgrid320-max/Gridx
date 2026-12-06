@@ -65,6 +65,41 @@ it weighs the same Supabase tables, just with a nicer form on top.
   lightboxes, signage, interiors, banners and apparel, the better this site
   looks. 15–20 strong photos covering all six categories is a good v1 target.
 
+## The 3D walkthrough (homepage)
+
+The homepage opens with a 3D "walk into the studio" experience instead of a
+flat hero: a plaza with five low-poly houses (one per service + the main
+studio), then a scroll-driven camera flight through the door and down a
+corridor of rooms — branding, lightboxes & signage, interiors, print &
+apparel — each with a floating AR-style content card that fades in as you
+scroll past it, pulling a real project photo and a link into `/work` or
+`/shop`. Two ghostly drifting copies of the GridX mark float through the
+corridor as an ambient easter egg.
+
+- Built with `@react-three/fiber` + `@react-three/drei` + `@react-three/postprocessing`.
+  All of it lives in `src/components/experience/`.
+- **Scroll mechanics**: `GridXExperience.tsx` wraps the scene in drei's
+  `<ScrollControls pages={7}>`, one page per waypoint. `CameraRig.tsx` reads
+  the scroll offset and dollies the camera along a `CatmullRomCurve3` defined
+  in `path.ts`. `content.ts` is the single source of truth for room order,
+  copy, accent colors and world-space Z positions — change a room there, not
+  in three separate files.
+- **Fallback**: `ExperienceGate.tsx` only renders the 3D scene when the
+  browser actually has WebGL, doesn't have `prefers-reduced-motion` set, and
+  isn't on Save-Data. Everyone else gets the plain 2D `Hero` instead — nobody
+  is blocked from the shop or portfolio because of a GPU/accessibility issue.
+  There's also a "Skip Intro ↓" button for anyone who just wants the normal site.
+- **Performance**: no real-time shadows, low-poly geometry only, `dpr` capped
+  at 1.5, bloom is the only post-processing pass. If it's heavy on
+  low-end/older phones, the first things to turn down are `Sparkles` count in
+  `ExteriorPlaza.tsx` and the `Bloom` intensity in `GridXExperience.tsx`.
+- **I could not visually test this in a browser** in the environment this was
+  built in (no browser tool available) — only `next build`, `eslint` and
+  server logs were clean. Open http://localhost:3000 yourself before trusting
+  the camera path, scroll handoff to the sections below it, and content panel
+  timing; nudge the waypoints in `path.ts` or the `FULLY_VISIBLE`/`FULLY_HIDDEN`
+  constants in `RoomContentPanel.tsx` if anything feels off.
+
 ## Design system
 
 - Colors are sampled directly from the production logo (`src/app/globals.css`):

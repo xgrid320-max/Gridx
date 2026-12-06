@@ -14,8 +14,14 @@ const FILTERS: { value: ProjectCategory | "all"; label: string }[] = [
   { value: "apparel", label: "Apparel" },
 ];
 
-export function WorkGrid({ projects }: { projects: Project[] }) {
-  const [filter, setFilter] = useState<ProjectCategory | "all">("all");
+export function WorkGrid({
+  projects,
+  initialCategory = "all",
+}: {
+  projects: Project[];
+  initialCategory?: ProjectCategory | "all";
+}) {
+  const [filter, setFilter] = useState<ProjectCategory | "all">(initialCategory);
 
   const filtered = useMemo(
     () => (filter === "all" ? projects : projects.filter((p) => p.category === filter)),

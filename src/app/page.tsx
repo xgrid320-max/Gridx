@@ -1,4 +1,4 @@
-import { Hero } from "@/components/sections/Hero";
+import { ExperienceGate } from "@/components/experience/ExperienceGate";
 import { ServicesIndex } from "@/components/sections/ServicesIndex";
 import { FeaturedWork } from "@/components/sections/FeaturedWork";
 import { CTABand } from "@/components/sections/CTABand";
@@ -9,7 +9,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero />
+      <ExperienceGate />
       <ServicesIndex />
       <FeaturedWork projects={projects} />
       <CTABand />
