@@ -8,13 +8,16 @@ import { HOUSES, type HouseKey } from "./houses";
 type Layout = { leftPct: number; widthVw: number; maxPx: number };
 
 const LAYOUT: Partial<Record<HouseKey, Layout>> = {
-  services: { leftPct: 15, widthVw: 16, maxPx: 200 },
-  projects: { leftPct: 32.5, widthVw: 15, maxPx: 190 },
-  shop: { leftPct: 67.5, widthVw: 15, maxPx: 190 },
-  contact: { leftPct: 85, widthVw: 16, maxPx: 200 },
+  services: { leftPct: 15, widthVw: 17, maxPx: 260 },
+  projects: { leftPct: 32.5, widthVw: 16, maxPx: 240 },
+  shop: { leftPct: 67.5, widthVw: 16, maxPx: 240 },
+  contact: { leftPct: 85, widthVw: 17, maxPx: 260 },
 };
 
-const HQ_LAYOUT = { leftPct: 50, widthVw: 23, maxPx: 320 };
+const HQ_LAYOUT = { leftPct: 50, widthVw: 24, maxPx: 400 };
+
+const MOBILE_HQ = { widthVw: 46, maxPx: 220 };
+const MOBILE_ROW = { widthVw: 34, maxPx: 160 };
 
 const HQ_HOUSE = HOUSES.find((h) => h.isHQ)!;
 const ROW_HOUSES = HOUSES.filter((h) => !h.isHQ);
@@ -95,8 +98,8 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
         </div>
 
         {/* header */}
-        <div className="absolute inset-x-0 top-8 z-10 flex flex-col items-center px-4 sm:top-10">
-          <div className="relative h-9 w-9 shrink-0 sm:h-11 sm:w-11">
+        <div className="absolute inset-x-0 top-6 z-10 flex flex-col items-center px-4 sm:top-10">
+          <div className="relative h-8 w-8 shrink-0 sm:h-11 sm:w-11">
             <Image
               src="/images/brand/gridx-logo.jpg"
               alt="GridX"
@@ -106,57 +109,106 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
               priority
             />
           </div>
-          <h1 className="mt-3 text-center text-base font-semibold tracking-tight sm:text-lg">
+          <h1 className="mt-2 text-center text-sm font-semibold tracking-tight sm:mt-3 sm:text-lg">
             GridX <span className="font-normal text-gx-white/50">— Creative Design and Advert</span>
           </h1>
-          <p className="mt-1 text-center text-xs text-gx-white/40">Pick a building to step inside</p>
+          <p className="mt-1 text-center text-[11px] text-gx-white/40 sm:text-xs">
+            Pick a building to step inside
+          </p>
         </div>
 
-        {/* HQ */}
-        <button
-          onClick={(e) => handleEnter(HQ_HOUSE.key, e.currentTarget)}
-          className="absolute bottom-[29%] -translate-x-1/2 focus:outline-none"
-          style={{ left: `${HQ_LAYOUT.leftPct}%` }}
-          aria-label={`${HQ_HOUSE.label} — ${HQ_HOUSE.tagline}`}
-        >
-          <BuildingCutout
-            src={HQ_HOUSE.image}
-            alt={HQ_HOUSE.label}
-            ratio={HQ_HOUSE.ratio}
-            widthVw={HQ_LAYOUT.widthVw}
-            maxPx={HQ_LAYOUT.maxPx}
-            glow
-          />
-          <p className="mt-2 text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-gx-orange">
-            {HQ_HOUSE.label}
-          </p>
-        </button>
+        {/* desktop diorama */}
+        <div className="hidden md:contents">
+          <button
+            onClick={(e) => handleEnter(HQ_HOUSE.key, e.currentTarget)}
+            className="absolute bottom-[29%] -translate-x-1/2 focus:outline-none"
+            style={{ left: `${HQ_LAYOUT.leftPct}%` }}
+            aria-label={`${HQ_HOUSE.label} — ${HQ_HOUSE.tagline}`}
+          >
+            <BuildingCutout
+              src={HQ_HOUSE.image}
+              alt={HQ_HOUSE.label}
+              ratio={HQ_HOUSE.ratio}
+              widthVw={HQ_LAYOUT.widthVw}
+              maxPx={HQ_LAYOUT.maxPx}
+              glow
+            />
+            <p className="mt-2 text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-gx-orange">
+              {HQ_HOUSE.label}
+            </p>
+          </button>
 
-        {/* houses */}
-        {ROW_HOUSES.map((house, i) => {
-          const layout = LAYOUT[house.key]!;
-          return (
-            <motion.button
-              key={house.key}
-              onClick={(e) => handleEnter(house.key, e.currentTarget)}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 + i * 0.1, duration: 0.5 }}
-              className="group absolute bottom-[8%] -translate-x-1/2 text-center focus:outline-none"
-              style={{ left: `${layout.leftPct}%` }}
-            >
-              <BuildingCutout
-                src={house.image}
-                alt={house.label}
-                ratio={house.ratio}
-                widthVw={layout.widthVw}
-                maxPx={layout.maxPx}
-              />
-              <p className="mt-2 text-sm font-semibold">{house.label}</p>
-              <p className="text-[10px] text-gx-white/50">{house.tagline}</p>
-            </motion.button>
-          );
-        })}
+          {ROW_HOUSES.map((house, i) => {
+            const layout = LAYOUT[house.key]!;
+            return (
+              <motion.button
+                key={house.key}
+                onClick={(e) => handleEnter(house.key, e.currentTarget)}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 + i * 0.1, duration: 0.5 }}
+                className="group absolute bottom-[8%] -translate-x-1/2 text-center focus:outline-none"
+                style={{ left: `${layout.leftPct}%` }}
+              >
+                <BuildingCutout
+                  src={house.image}
+                  alt={house.label}
+                  ratio={house.ratio}
+                  widthVw={layout.widthVw}
+                  maxPx={layout.maxPx}
+                />
+                <p className="mt-2 text-sm font-semibold">{house.label}</p>
+                <p className="text-[10px] text-gx-white/50">{house.tagline}</p>
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* mobile / tablet: a flowing layout instead of the absolute diorama, so nothing overlaps */}
+        <div className="absolute inset-0 flex flex-col items-center gap-7 overflow-y-auto overflow-x-hidden pb-8 pt-28 no-scrollbar md:hidden">
+          <button
+            onClick={(e) => handleEnter(HQ_HOUSE.key, e.currentTarget)}
+            className="flex shrink-0 flex-col items-center focus:outline-none"
+            aria-label={`${HQ_HOUSE.label} — ${HQ_HOUSE.tagline}`}
+          >
+            <BuildingCutout
+              src={HQ_HOUSE.image}
+              alt={HQ_HOUSE.label}
+              ratio={HQ_HOUSE.ratio}
+              widthVw={MOBILE_HQ.widthVw}
+              maxPx={MOBILE_HQ.maxPx}
+              glow
+            />
+            <p className="mt-2 text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-gx-orange">
+              {HQ_HOUSE.label}
+            </p>
+          </button>
+
+          <div className="w-full shrink-0 overflow-x-auto overflow-y-hidden px-6 no-scrollbar">
+            <div className="flex w-max snap-x snap-mandatory gap-6 px-2">
+              {ROW_HOUSES.map((house, i) => (
+                <motion.button
+                  key={house.key}
+                  onClick={(e) => handleEnter(house.key, e.currentTarget)}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5 + i * 0.1, duration: 0.5 }}
+                  className="group flex shrink-0 snap-center flex-col items-center text-center focus:outline-none"
+                >
+                  <BuildingCutout
+                    src={house.image}
+                    alt={house.label}
+                    ratio={house.ratio}
+                    widthVw={MOBILE_ROW.widthVw}
+                    maxPx={MOBILE_ROW.maxPx}
+                  />
+                  <p className="mt-2 text-xs font-semibold">{house.label}</p>
+                  <p className="text-[10px] text-gx-white/50">{house.tagline}</p>
+                </motion.button>
+              ))}
+            </div>
+          </div>
+        </div>
       </motion.div>
     </motion.div>
   );
