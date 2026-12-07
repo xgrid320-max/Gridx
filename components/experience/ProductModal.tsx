@@ -6,6 +6,8 @@ import type { Product } from "@/lib/supabase/types";
 import type { SiteSettings } from "@/lib/supabase/types";
 import { formatEtb } from "@/lib/format";
 
+const EASE_ARCHITECTURAL = [0.16, 1, 0.3, 1] as const;
+
 export default function ProductModal({
   product,
   settings,
@@ -31,16 +33,16 @@ export default function ProductModal({
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 10 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
+            initial={{ opacity: 0, clipPath: "inset(6% 6% 6% 6%)" }}
+            animate={{ opacity: 1, clipPath: "inset(0% 0% 0% 0%)" }}
+            exit={{ opacity: 0, clipPath: "inset(6% 6% 6% 6%)" }}
+            transition={{ duration: 0.35, ease: EASE_ARCHITECTURAL }}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-gx-navy-deep no-scrollbar"
+            className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto border border-white/15 bg-gx-navy-deep no-scrollbar"
           >
             <button
               onClick={onClose}
-              className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-gx-white/90 hover:bg-black/60"
+              className="font-mono absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center border border-white/20 bg-black/50 text-gx-white/90 hover:border-gx-orange hover:text-gx-orange"
               aria-label="Close"
             >
               ✕
@@ -55,12 +57,12 @@ export default function ProductModal({
               />
             </div>
             <div className="p-6 sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gx-orange">
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-gx-orange">
                 {product.category}
               </p>
               <div className="mt-2 flex items-baseline justify-between gap-3">
-                <h3 className="text-2xl font-bold">{product.name}</h3>
-                <p className="shrink-0 text-lg font-semibold text-gx-orange">
+                <h3 className="font-display text-2xl uppercase tracking-tight">{product.name}</h3>
+                <p className="font-mono shrink-0 text-lg text-gx-orange">
                   {formatEtb(product.price_etb)}
                 </p>
               </div>
@@ -70,10 +72,10 @@ export default function ProductModal({
 
               {product.sizes.length > 0 && (
                 <div className="mt-5">
-                  <p className="text-xs uppercase tracking-wide text-gx-white/40">Sizes</p>
+                  <p className="font-mono text-xs uppercase tracking-wide text-gx-white/40">Sizes</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {product.sizes.map((s) => (
-                      <span key={s} className="rounded-full border border-white/15 px-3 py-1 text-xs">
+                      <span key={s} className="font-mono border border-white/15 px-3 py-1 text-xs">
                         {s}
                       </span>
                     ))}
@@ -82,10 +84,10 @@ export default function ProductModal({
               )}
               {product.colors.length > 0 && (
                 <div className="mt-4">
-                  <p className="text-xs uppercase tracking-wide text-gx-white/40">Colors</p>
+                  <p className="font-mono text-xs uppercase tracking-wide text-gx-white/40">Colors</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {product.colors.map((c) => (
-                      <span key={c} className="rounded-full border border-white/15 px-3 py-1 text-xs">
+                      <span key={c} className="font-mono border border-white/15 px-3 py-1 text-xs">
                         {c}
                       </span>
                     ))}
@@ -100,7 +102,7 @@ export default function ProductModal({
                   href={`https://wa.me/${whatsapp}?text=${orderMessage}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-6 inline-flex items-center justify-center rounded-full bg-gx-orange px-6 py-3 text-sm font-semibold text-gx-navy-deep transition hover:brightness-110"
+                  className="font-mono mt-6 inline-flex items-center justify-center border-2 border-gx-orange bg-gx-orange px-6 py-3 text-sm uppercase tracking-wide text-gx-navy-deep transition hover:bg-transparent hover:text-gx-orange"
                 >
                   Order on WhatsApp
                 </a>

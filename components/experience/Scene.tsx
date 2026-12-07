@@ -2,14 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import {
-  motion,
-  useMotionValue,
-  useTransform,
-  useReducedMotion,
-  useMotionValueEvent,
-  type MotionValue,
-} from "framer-motion";
+import { motion, useMotionValue, useTransform, useReducedMotion, useMotionValueEvent } from "framer-motion";
 import { HOUSES, type HouseKey } from "./houses";
 
 const EASE_ARCHITECTURAL = [0.16, 1, 0.3, 1] as const;
@@ -56,27 +49,15 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
   const logoX = useTransform(mx, [-0.5, 0.5], [40, -40]);
   const logoY = useTransform(my, [-0.5, 0.5], [26, -26]);
 
-  // pointer velocity drives the liquid-distortion filter's displacement scale
-  const distortScale = useMotionValue(0);
-  const lastPointer = useRef({ x: 0, y: 0, t: 0 });
-
   function handleSceneMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     if (reduceMotion) return;
     const rect = e.currentTarget.getBoundingClientRect();
     mx.set((e.clientX - rect.left) / rect.width - 0.5);
     my.set((e.clientY - rect.top) / rect.height - 0.5);
-
-    const now = performance.now();
-    const dt = Math.max(16, now - lastPointer.current.t);
-    const dist = Math.hypot(e.clientX - lastPointer.current.x, e.clientY - lastPointer.current.y);
-    const velocity = Math.min(70, (dist / dt) * 18);
-    distortScale.set(velocity);
-    lastPointer.current = { x: e.clientX, y: e.clientY, t: now };
   }
   function handleSceneMouseLeave() {
     mx.set(0);
     my.set(0);
-    distortScale.set(0);
   }
 
   function handleEnter(key: HouseKey, el: HTMLElement) {
@@ -102,11 +83,9 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
       onMouseMove={handleSceneMouseMove}
       onMouseLeave={handleSceneMouseLeave}
     >
-      <LiquidDistortionFilter scale={distortScale} />
-
       <motion.div
         ref={sceneRef}
-        style={{ transformOrigin: origin, filter: reduceMotion ? undefined : "url(#gx-liquid-distort)" }}
+        style={{ transformOrigin: origin }}
         animate={
           zooming ? { scale: reduceMotion ? 1 : 20, opacity: 0 } : { scale: 1, opacity: 1 }
         }
@@ -270,24 +249,6 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
         <MobileSpatialCanvas onEnter={handleEnter} reduceMotion={!!reduceMotion} />
       </motion.div>
     </motion.div>
-  );
-}
-
-/** SVG feTurbulence + feDisplacementMap filter, its displacement scale driven by pointer velocity. */
-function LiquidDistortionFilter({ scale }: { scale: MotionValue<number> }) {
-  const feRef = useRef<SVGFEDisplacementMapElement>(null);
-
-  useMotionValueEvent(scale, "change", (v) => {
-    feRef.current?.setAttribute("scale", String(v));
-  });
-
-  return (
-    <svg className="absolute h-0 w-0" aria-hidden>
-      <filter id="gx-liquid-distort" x="-20%" y="-20%" width="140%" height="140%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves={2} seed={7} result="noise" />
-        <feDisplacementMap ref={feRef} in="SourceGraphic" in2="noise" scale={0} xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </svg>
   );
 }
 
