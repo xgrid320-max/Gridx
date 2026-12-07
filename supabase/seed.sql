@@ -41,7 +41,7 @@ select
     'https://images.unsplash.com/photo-1747992021633-762a63985d01?auto=format&fit=crop&w=1200&q=80',
     'https://images.unsplash.com/photo-1761145189223-74e1dfd3651d?auto=format&fit=crop&w=1200&q=80'
   ])[1 + (n % 6)],
-  array[]::text[],
+  '[]'::jsonb,
   'Placeholder project entry #' || n || ' — edit or delete this from the admin dashboard and replace with real project details and photos.',
   (n % 5 = 0),
   case when (n % 5 = 0) then 'https://images.unsplash.com/photo-1630639744302-83dc41ac1715?auto=format&fit=crop&w=1200&q=80' end,
@@ -60,13 +60,13 @@ select
   'Sample Product ' || lpad(n::text, 2, '0'),
   (array['t-shirts', 'business-cards', 'light-boxes', 'banners', 'mugs', 'tote-bags'])[1 + (n % 6)],
   150 + ((n * 37) % 2000),
-  array[(array[
+  jsonb_build_array((array[
     'https://images.unsplash.com/photo-1718670013921-2f144aba173a?auto=format&fit=crop&w=1200&q=80',
     'https://images.unsplash.com/photo-1773525912476-213bff96b8a4?auto=format&fit=crop&w=1200&q=80',
     'https://images.unsplash.com/photo-1757492211495-b0af6a35579d?auto=format&fit=crop&w=1200&q=80'
-  ])[1 + (n % 3)]],
-  case when n % 2 = 0 then array['S', 'M', 'L', 'XL'] else array[]::text[] end,
-  case when n % 3 = 0 then array['Black', 'White', 'Orange'] else array[]::text[] end,
+  ])[1 + (n % 3)]),
+  case when n % 2 = 0 then '["S","M","L","XL"]'::jsonb else '[]'::jsonb end,
+  case when n % 3 = 0 then '["Black","White","Orange"]'::jsonb else '[]'::jsonb end,
   'Placeholder product #' || n || ' — edit or delete this from the admin dashboard and replace with a real product listing.',
   (n % 7 <> 0),
   (n % 10 = 0)
