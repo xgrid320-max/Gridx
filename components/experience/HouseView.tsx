@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useMotionValue, useTransform, useScroll, useReducedMotion } from "framer-motion";
 import type { HouseDef } from "./houses";
 import { RoomBackgroundProvider } from "./RoomBackground";
+
+const EASE_ARCHITECTURAL = [0.16, 1, 0.3, 1] as const;
 
 export default function HouseView({
   house,
@@ -18,6 +20,9 @@ export default function HouseView({
   const scrollRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ container: scrollRef });
   const reduceMotion = useReducedMotion();
+
+  const [roomIndex, setRoomIndex] = useState(1);
+  const [roomTotal, setRoomTotal] = useState(1);
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -35,29 +40,71 @@ export default function HouseView({
     my.set(0);
   }
 
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onExit();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onExit]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const sections = el.querySelectorAll(":scope > section");
+    setRoomTotal(Math.max(1, sections.length));
+
+    function onScroll() {
+      if (!el) return;
+      const idx = Math.round(el.scrollTop / Math.max(1, el.clientHeight));
+      setRoomIndex(Math.min(sections.length, idx + 1));
+    }
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, [children]);
+
   return (
     <motion.div
       key={house.key}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.4 }}
-      className="fixed inset-0 z-40 bg-gx-navy"
+      transition={{ duration: 0.4, ease: EASE_ARCHITECTURAL }}
+      className="fixed inset-0 z-40 bg-gx-navy font-sans"
     >
       {/* background photo: fixed in place, never moves while the rooms below scroll over it */}
       <div className="absolute inset-0 z-0">
         <Image src={house.bgImage} alt="" fill priority sizes="100vw" className="object-cover" aria-hidden />
       </div>
 
+      {/* aperture / iris reveal — replaces a basic slide transition on entry */}
+      {!reduceMotion && (
+        <motion.div
+          initial={{ clipPath: "circle(150% at 50% 78%)" }}
+          animate={{ clipPath: "circle(0% at 50% 78%)" }}
+          transition={{ duration: 0.85, ease: EASE_ARCHITECTURAL }}
+          className="pointer-events-none absolute inset-0 z-30 bg-gx-navy-deep"
+          aria-hidden
+        />
+      )}
+
       <button
         onClick={onExit}
-        className="fixed left-4 top-4 z-50 flex items-center gap-2 rounded-full border-2 border-gx-orange bg-gx-navy-deep px-5 py-2.5 text-sm font-bold tracking-wide text-white shadow-[0_8px_20px_rgba(0,0,0,0.5)] transition hover:bg-gx-orange hover:text-gx-navy-deep sm:left-6 sm:top-6"
+        className="font-mono hud-plate group fixed left-4 top-4 z-50 flex items-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors duration-200 hover:bg-gx-orange hover:text-gx-navy-deep sm:left-6 sm:top-6"
       >
-        <span aria-hidden>←</span> Exit
+        <span aria-hidden>←</span> Exit to compound
+        <span className="ml-1 border border-white/25 px-1 text-[10px] text-gx-white/50 group-hover:border-gx-navy-deep/40">
+          ESC
+        </span>
       </button>
 
-      <div className="fixed inset-x-0 top-0 z-50 h-1 bg-white/10">
-        <motion.div className="h-full origin-left bg-gx-orange" style={{ scaleX: scrollYProgress }} />
+      <div className="fixed inset-x-0 top-0 z-50 flex items-center gap-3 bg-white/5 px-4 py-1.5 sm:px-6">
+        <div className="h-[3px] flex-1 bg-white/10">
+          <motion.div className="h-full origin-left bg-gx-orange" style={{ scaleX: scrollYProgress }} />
+        </div>
+        <span className="font-mono shrink-0 text-[10px] tracking-wider text-gx-white/60">
+          ROOM {String(roomIndex).padStart(2, "0")} / {String(roomTotal).padStart(2, "0")}
+        </span>
       </div>
 
       <div
@@ -73,7 +120,7 @@ export default function HouseView({
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(to bottom, rgba(11,15,43,0.35) 0%, rgba(11,15,43,0.45) 40%, rgba(11,15,43,0.88) 75%, #0b0f2b 100%)",
+                "linear-gradient(to bottom, rgba(9,13,30,0.35) 0%, rgba(9,13,30,0.45) 40%, rgba(9,13,30,0.88) 75%, #090d1e 100%)",
             }}
           />
 
@@ -91,31 +138,19 @@ export default function HouseView({
             />
           </motion.div>
 
-          <div className="pointer-events-none absolute inset-0 z-10 flex">
-            <motion.div
-              initial={{ scaleX: 1 }}
-              animate={{ scaleX: 0 }}
-              transition={{ duration: reduceMotion ? 0.3 : 0.9, delay: reduceMotion ? 0 : 0.25, ease: [0.76, 0, 0.24, 1] }}
-              style={{ originX: 0 }}
-              className="h-full w-1/2 border-r border-white/10 bg-gx-navy-deep"
-            />
-            <motion.div
-              initial={{ scaleX: 1 }}
-              animate={{ scaleX: 0 }}
-              transition={{ duration: reduceMotion ? 0.3 : 0.9, delay: reduceMotion ? 0 : 0.25, ease: [0.76, 0, 0.24, 1] }}
-              style={{ originX: 1 }}
-              className="h-full w-1/2 border-l border-white/10 bg-gx-navy-deep"
-            />
-          </div>
-
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.0, duration: 0.6 }}
+            transition={{ delay: reduceMotion ? 0.1 : 0.7, duration: 0.6, ease: EASE_ARCHITECTURAL }}
             className="relative z-10 mt-6 flex flex-col items-center text-center"
           >
-            <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">{house.label}</h2>
-            <p className="mt-2 text-sm text-gx-white/60 sm:text-base">{house.tagline}</p>
+            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-gx-orange/80">
+              Interior // {house.key}
+            </span>
+            <h2 className="font-display mt-2 text-3xl uppercase leading-none tracking-tight sm:text-5xl">
+              {house.label}
+            </h2>
+            <p className="font-mono mt-2 text-sm text-gx-white/60 sm:text-base">{house.tagline}</p>
             <motion.div
               animate={reduceMotion ? {} : { y: [0, 8, 0] }}
               transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}

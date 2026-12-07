@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --gx-navy: #141b41;
-  --gx-navy-deep: #0b0f2b;
+  /* architectural blueprint palette */
+  --gx-navy: #111736;
+  --gx-navy-deep: #090d1e;
   --gx-orange: #f0791f;
-  --gx-white: #f7f8fc;
+  --gx-white: #f4f6fb;
 
   --background: var(--gx-navy);
   --foreground: var(--gx-white);
@@ -18,6 +19,9 @@
   --color-gx-orange: var(--gx-orange);
   --color-gx-white: var(--gx-white);
   --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+  --radius-none: 0px;
 }
 
 html,
@@ -31,6 +35,7 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
+/* architectural blueprint: sharp, hairline-bordered, no soft UI */
 * {
   -webkit-tap-highlight-color: transparent;
 }
@@ -38,6 +43,30 @@ body {
 ::selection {
   background: var(--gx-orange);
   color: var(--gx-navy-deep);
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+/* coordinate / dimension-line HUD helpers */
+.hud-plate {
+  background: rgba(9, 13, 30, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(244, 246, 251, 0.15);
+  border-left: 2px solid var(--gx-orange);
+}
+
+.crosshair::before,
+.crosshair::after {
+  content: "";
+  position: absolute;
+  background: var(--gx-orange);
+  pointer-events: none;
 }
 
 .no-scrollbar::-webkit-scrollbar {
