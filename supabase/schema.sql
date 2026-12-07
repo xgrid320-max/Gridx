@@ -70,6 +70,12 @@ grant select, insert, update, delete on public.services, public.site_settings, p
 -- a project can now also have a video, uploaded from the admin dashboard
 alter table public.projects add column if not exists video_url text;
 
+-- the earlier build locked `category` to a fixed list via a check constraint; the app
+-- itself builds its filter chips dynamically from whatever's in the data, so this is
+-- more restrictive than the app needs and blocks adding new kinds of work/products.
+alter table public.projects drop constraint if exists projects_category_check;
+alter table public.products drop constraint if exists products_category_check;
+
 -- ---------- storage bucket for admin-uploaded images/videos ----------
 insert into storage.buckets (id, name, public)
 values ('media', 'media', true)
