@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { motion, useMotionValue, useTransform, useScroll } from "framer-motion";
+import { motion, useMotionValue, useTransform, useScroll, useReducedMotion } from "framer-motion";
 import type { HouseDef } from "./houses";
 import { RoomBackgroundProvider } from "./RoomBackground";
 
@@ -17,6 +17,7 @@ export default function HouseView({
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ container: scrollRef });
+  const reduceMotion = useReducedMotion();
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -24,6 +25,7 @@ export default function HouseView({
   const buildingY = useTransform(my, [-0.5, 0.5], [-6, 6]);
 
   function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
+    if (reduceMotion) return;
     const rect = e.currentTarget.getBoundingClientRect();
     mx.set((e.clientX - rect.left) / rect.width - 0.5);
     my.set((e.clientY - rect.top) / rect.height - 0.5);
@@ -93,14 +95,14 @@ export default function HouseView({
             <motion.div
               initial={{ scaleX: 1 }}
               animate={{ scaleX: 0 }}
-              transition={{ duration: 0.9, delay: 0.25, ease: [0.76, 0, 0.24, 1] }}
+              transition={{ duration: reduceMotion ? 0.3 : 0.9, delay: reduceMotion ? 0 : 0.25, ease: [0.76, 0, 0.24, 1] }}
               style={{ originX: 0 }}
               className="h-full w-1/2 border-r border-white/10 bg-gx-navy-deep"
             />
             <motion.div
               initial={{ scaleX: 1 }}
               animate={{ scaleX: 0 }}
-              transition={{ duration: 0.9, delay: 0.25, ease: [0.76, 0, 0.24, 1] }}
+              transition={{ duration: reduceMotion ? 0.3 : 0.9, delay: reduceMotion ? 0 : 0.25, ease: [0.76, 0, 0.24, 1] }}
               style={{ originX: 1 }}
               className="h-full w-1/2 border-l border-white/10 bg-gx-navy-deep"
             />
@@ -115,7 +117,7 @@ export default function HouseView({
             <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">{house.label}</h2>
             <p className="mt-2 text-sm text-gx-white/60 sm:text-base">{house.tagline}</p>
             <motion.div
-              animate={{ y: [0, 8, 0] }}
+              animate={reduceMotion ? {} : { y: [0, 8, 0] }}
               transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
               className="mt-8 text-gx-white/50"
               aria-hidden

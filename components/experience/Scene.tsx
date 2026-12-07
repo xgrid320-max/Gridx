@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useMotionValue, useTransform } from "framer-motion";
+import { motion, useMotionValue, useTransform, useReducedMotion } from "framer-motion";
 import { HOUSES, type HouseKey } from "./houses";
 
 type Layout = { leftPct: number; widthVw: number; maxPx: number };
@@ -35,6 +35,7 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
   const sceneRef = useRef<HTMLDivElement>(null);
   const [zooming, setZooming] = useState(false);
   const [origin, setOrigin] = useState("50% 85%");
+  const reduceMotion = useReducedMotion();
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -46,6 +47,7 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
   const logoY = useTransform(my, [-0.5, 0.5], [26, -26]);
 
   function handleSceneMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    if (reduceMotion) return;
     const rect = e.currentTarget.getBoundingClientRect();
     mx.set((e.clientX - rect.left) / rect.width - 0.5);
     my.set((e.clientY - rect.top) / rect.height - 0.5);
@@ -64,7 +66,7 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
       setOrigin(`${x}% ${y}%`);
     }
     setZooming(true);
-    setTimeout(() => onEnter(key), 820);
+    setTimeout(() => onEnter(key), reduceMotion ? 250 : 820);
   }
 
   return (
@@ -81,8 +83,12 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
       <motion.div
         ref={sceneRef}
         style={{ transformOrigin: origin }}
-        animate={zooming ? { scale: 20, opacity: 0 } : { scale: 1, opacity: 1 }}
-        transition={{ duration: 0.82, ease: [0.6, 0, 0.9, 0.2] }}
+        animate={
+          zooming
+            ? { scale: reduceMotion ? 1 : 20, opacity: 0 }
+            : { scale: 1, opacity: 1 }
+        }
+        transition={{ duration: reduceMotion ? 0.25 : 0.82, ease: [0.6, 0, 0.9, 0.2] }}
         className="relative h-full w-full"
       >
         {/* sky */}
@@ -349,9 +355,10 @@ function BuildingCutout({
   glow?: boolean;
   floatDuration?: number;
 }) {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.div
-      animate={{ y: [0, -10, 0] }}
+      animate={reduceMotion ? {} : { y: [0, -10, 0] }}
       transition={{ duration: floatDuration, repeat: Infinity, ease: "easeInOut" }}
       className="relative transition-transform duration-300 group-hover:scale-[1.07] group-hover:-translate-y-2"
       style={{ width: `clamp(96px, ${widthVw}vw, ${maxPx}px)`, aspectRatio: ratio }}

@@ -60,3 +60,13 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   }
   return data;
 }
+
+export async function getHomeData() {
+  const [projects, products, services, settings] = await Promise.all([
+    getProjects(),
+    getProducts(),
+    getServices(),
+    getSiteSettings(),
+  ]);
+  return { projects, products, services, settings };
+}

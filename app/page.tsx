@@ -1,15 +1,10 @@
 import Experience from "@/components/experience/Experience";
-import { getProducts, getProjects, getServices, getSiteSettings } from "@/lib/data";
+import { getHomeData } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [projects, products, services, settings] = await Promise.all([
-    getProjects(),
-    getProducts(),
-    getServices(),
-    getSiteSettings(),
-  ]);
+  const { projects, products, services, settings } = await getHomeData();
 
   return (
     <Experience
