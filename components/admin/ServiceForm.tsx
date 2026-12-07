@@ -6,7 +6,7 @@ import type { Service } from "@/lib/supabase/types";
 export default function ServiceForm({ service }: { service?: Service }) {
   return (
     <div className="space-y-3">
-      <form action={saveService} className="grid gap-3 sm:grid-cols-2" encType="multipart/form-data">
+      <form action={saveService} className="grid gap-3 sm:grid-cols-2">
         {service && <input type="hidden" name="id" value={service.id} />}
         <Field label="Title" name="title" defaultValue={service?.title} required />
         <Field label="Slug (optional, auto from title)" name="slug" defaultValue={service?.slug} />

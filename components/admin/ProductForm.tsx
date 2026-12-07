@@ -6,7 +6,7 @@ import type { Product } from "@/lib/supabase/types";
 export default function ProductForm({ product }: { product?: Product }) {
   return (
     <div className="space-y-3">
-      <form action={saveProduct} className="grid gap-3 sm:grid-cols-2" encType="multipart/form-data">
+      <form action={saveProduct} className="grid gap-3 sm:grid-cols-2">
         {product && <input type="hidden" name="id" value={product.id} />}
         <Field label="Name" name="name" defaultValue={product?.name} required />
         <Field label="Slug (optional, auto from name)" name="slug" defaultValue={product?.slug} />

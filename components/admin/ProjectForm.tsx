@@ -6,7 +6,7 @@ import type { Project } from "@/lib/supabase/types";
 export default function ProjectForm({ project }: { project?: Project }) {
   return (
     <div className="space-y-3">
-      <form action={saveProject} className="grid gap-3 sm:grid-cols-2" encType="multipart/form-data">
+      <form action={saveProject} className="grid gap-3 sm:grid-cols-2">
         {project && <input type="hidden" name="id" value={project.id} />}
         <Field label="Title" name="title" defaultValue={project?.title} required />
         <Field label="Slug (optional, auto from title)" name="slug" defaultValue={project?.slug} />
