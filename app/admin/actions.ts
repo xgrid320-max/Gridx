@@ -4,11 +4,42 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { uploadMediaFile, uploadMediaFiles } from "@/lib/supabase/storage";
-import { checkPassword, createSessionToken, COOKIE_NAME, MAX_AGE_SECONDS } from "@/lib/admin-auth";
+import { createUploadTargets, type UploadTarget } from "@/lib/supabase/storage";
+import {
+  checkPassword,
+  createSessionToken,
+  isValidSessionToken,
+  COOKIE_NAME,
+  MAX_AGE_SECONDS,
+} from "@/lib/admin-auth";
 import { slugify, splitList } from "@/lib/format";
 
 type AdminTab = "projects" | "products" | "services" | "settings";
+
+/** Server actions are public endpoints — every mutating one must check the session itself. */
+async function requireAdmin() {
+  const jar = await cookies();
+  if (!isValidSessionToken(jar.get(COOKIE_NAME)?.value)) redirect("/admin/login");
+}
+
+const one = (formData: FormData, key: string) => String(formData.get(key) || "").trim();
+const many = (formData: FormData, key: string) =>
+  formData.getAll(key).map((v) => String(v).trim()).filter(Boolean);
+
+// ---------- uploads ----------
+
+const UPLOAD_FOLDERS = ["projects", "products", "services"] as const;
+
+/** Signed links so the browser can upload files directly to Supabase Storage. */
+export async function getUploadTargets(
+  folder: (typeof UPLOAD_FOLDERS)[number],
+  files: { name: string }[]
+): Promise<UploadTarget[]> {
+  await requireAdmin();
+  if (!UPLOAD_FOLDERS.includes(folder)) throw new Error("Unknown upload folder");
+  if (files.length === 0 || files.length > 20) throw new Error("Choose between 1 and 20 files");
+  return createUploadTargets(files, folder);
+}
 
 /** Refresh the live site, then send the admin back to the list with a confirmation toast. */
 function done(tab: AdminTab, message: string): never {
@@ -45,12 +76,9 @@ export async function logout() {
 // ---------- projects ----------
 
 export async function saveProject(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") || "");
   const title = String(formData.get("title") || "");
-
-  const uploadedCover = await uploadMediaFile(formData.get("cover_image_file") as File | null, "projects");
-  const uploadedGallery = await uploadMediaFiles(formData.getAll("gallery_files") as File[], "projects");
-  const uploadedVideo = await uploadMediaFile(formData.get("video_file") as File | null, "projects");
 
   const payload = {
     slug: slugify(String(formData.get("slug") || title)),
@@ -58,13 +86,13 @@ export async function saveProject(formData: FormData) {
     category: String(formData.get("category") || ""),
     location: String(formData.get("location") || ""),
     year: Number(formData.get("year")) || new Date().getFullYear(),
-    cover_image_url: uploadedCover || String(formData.get("cover_image_url") || ""),
-    gallery: [...splitList(String(formData.get("gallery") || "")), ...uploadedGallery],
-    video_url: uploadedVideo || String(formData.get("video_url") || "") || null,
+    cover_image_url: one(formData, "cover_image_uploaded") || one(formData, "cover_image_url"),
+    gallery: [...splitList(one(formData, "gallery")), ...many(formData, "gallery_uploaded")],
+    video_url: one(formData, "video_uploaded") || one(formData, "video_url") || null,
     description: String(formData.get("description") || ""),
     is_lightbox: formData.get("is_lightbox") === "on",
-    before_image_url: String(formData.get("before_image_url") || "") || null,
-    after_image_url: String(formData.get("after_image_url") || "") || null,
+    before_image_url: one(formData, "before_image_uploaded") || one(formData, "before_image_url") || null,
+    after_image_url: one(formData, "after_image_uploaded") || one(formData, "after_image_url") || null,
     featured: formData.get("featured") === "on",
     sort_order: Number(formData.get("sort_order")) || 0,
   };
@@ -77,6 +105,7 @@ export async function saveProject(formData: FormData) {
 }
 
 export async function deleteProject(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") || "");
   const { error } = await supabaseAdmin.from("projects").delete().eq("id", id);
   if (error) throw new Error(error.message);
@@ -86,17 +115,17 @@ export async function deleteProject(formData: FormData) {
 // ---------- products ----------
 
 export async function saveProduct(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") || "");
   const name = String(formData.get("name") || "");
-
-  const uploadedImages = await uploadMediaFiles(formData.getAll("image_files") as File[], "products");
 
   const payload = {
     slug: slugify(String(formData.get("slug") || name)),
     name,
     category: String(formData.get("category") || ""),
     price_etb: Number(formData.get("price_etb")) || 0,
-    images: [...splitList(String(formData.get("images") || "")), ...uploadedImages],
+    // uploaded photos first, so a freshly uploaded photo becomes the main one
+    images: [...many(formData, "images_uploaded"), ...splitList(one(formData, "images"))],
     sizes: splitList(String(formData.get("sizes") || "")),
     colors: splitList(String(formData.get("colors") || "")),
     description: String(formData.get("description") || ""),
@@ -112,6 +141,7 @@ export async function saveProduct(formData: FormData) {
 }
 
 export async function deleteProduct(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") || "");
   const { error } = await supabaseAdmin.from("products").delete().eq("id", id);
   if (error) throw new Error(error.message);
@@ -121,16 +151,15 @@ export async function deleteProduct(formData: FormData) {
 // ---------- services ----------
 
 export async function saveService(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") || "");
   const title = String(formData.get("title") || "");
-
-  const uploadedImage = await uploadMediaFile(formData.get("image_file") as File | null, "services");
 
   const payload = {
     slug: slugify(String(formData.get("slug") || title)),
     title,
     description: String(formData.get("description") || ""),
-    image_url: uploadedImage || String(formData.get("image_url") || ""),
+    image_url: one(formData, "image_uploaded") || one(formData, "image_url"),
     sort_order: Number(formData.get("sort_order")) || 0,
   };
 
@@ -142,6 +171,7 @@ export async function saveService(formData: FormData) {
 }
 
 export async function deleteService(formData: FormData) {
+  await requireAdmin();
   const id = String(formData.get("id") || "");
   const { error } = await supabaseAdmin.from("services").delete().eq("id", id);
   if (error) throw new Error(error.message);
@@ -151,6 +181,7 @@ export async function deleteService(formData: FormData) {
 // ---------- site settings ----------
 
 export async function saveSettings(formData: FormData) {
+  await requireAdmin();
   const payload = {
     phone: String(formData.get("phone") || ""),
     whatsapp: String(formData.get("whatsapp") || ""),

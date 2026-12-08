@@ -1,7 +1,8 @@
 import { saveProject, deleteProject } from "@/app/admin/actions";
-import { Field, TextArea, Checkbox, FileField, FormSection, CurrentImage } from "./Fields";
+import { Field, TextArea, Checkbox, FormSection, CurrentImage } from "./Fields";
 import ConfirmSubmitButton from "./ConfirmSubmitButton";
 import SubmitButton from "./SubmitButton";
+import UploadField from "./UploadField";
 import type { Project } from "@/lib/supabase/types";
 
 export default function ProjectForm({ project }: { project?: Project }) {
@@ -27,12 +28,19 @@ export default function ProjectForm({ project }: { project?: Project }) {
 
         <FormSection title="Cover & gallery" hint="Upload a file or paste a link">
           <CurrentImage src={project?.cover_image_url} label="Current cover" />
-          <FileField label="Upload cover image" name="cover_image_file" accept="image/*" hint="Replaces the cover link." />
-          <Field label="…or cover image link" name="cover_image_url" defaultValue={project?.cover_image_url} />
-          <FileField
-            label="Upload gallery images"
-            name="gallery_files"
+          <UploadField
+            label="Upload cover image"
+            name="cover_image_uploaded"
             accept="image/*"
+            folder="projects"
+            hint="Replaces the cover link."
+          />
+          <Field label="…or cover image link" name="cover_image_url" defaultValue={project?.cover_image_url} />
+          <UploadField
+            label="Upload gallery images"
+            name="gallery_uploaded"
+            accept="image/*"
+            folder="projects"
             multiple
             hint="Added to the gallery links."
           />
@@ -44,8 +52,10 @@ export default function ProjectForm({ project }: { project?: Project }) {
         </FormSection>
 
         <FormSection title="Before / after" hint="Optional — shows a drag-to-compare slider">
-          <Field label="Before image link" name="before_image_url" defaultValue={project?.before_image_url ?? ""} />
-          <Field label="After image link" name="after_image_url" defaultValue={project?.after_image_url ?? ""} />
+          <UploadField label="Upload “before” photo" name="before_image_uploaded" accept="image/*" folder="projects" />
+          <UploadField label="Upload “after” photo" name="after_image_uploaded" accept="image/*" folder="projects" />
+          <Field label="…or before image link" name="before_image_url" defaultValue={project?.before_image_url ?? ""} />
+          <Field label="…or after image link" name="after_image_url" defaultValue={project?.after_image_url ?? ""} />
           <Checkbox
             label="Show as before / after"
             name="is_lightbox"
@@ -55,7 +65,13 @@ export default function ProjectForm({ project }: { project?: Project }) {
         </FormSection>
 
         <FormSection title="Video" hint="Optional">
-          <FileField label="Upload video" name="video_file" accept="video/*" hint="Replaces the video link." />
+          <UploadField
+            label="Upload video"
+            name="video_uploaded"
+            accept="video/*"
+            folder="projects"
+            hint="Replaces the video link. Up to 50MB."
+          />
           <Field label="…or video link" name="video_url" defaultValue={project?.video_url ?? ""} />
         </FormSection>
 

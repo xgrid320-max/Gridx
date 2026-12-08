@@ -93,34 +93,6 @@ export function TextArea({
   );
 }
 
-export function FileField({
-  label,
-  name,
-  accept,
-  multiple,
-  hint,
-}: {
-  label: string;
-  name: string;
-  accept: string;
-  multiple?: boolean;
-  hint?: string;
-}) {
-  return (
-    <label className="block text-sm">
-      <Label>{label}</Label>
-      <input
-        name={name}
-        type="file"
-        accept={accept}
-        multiple={multiple}
-        className="w-full cursor-pointer border border-dashed border-white/25 bg-gx-navy px-3 py-2.5 text-xs text-gx-white/70 transition hover:border-gx-orange file:mr-3 file:cursor-pointer file:border-0 file:bg-gx-orange file:px-3 file:py-1.5 file:font-mono file:text-[11px] file:font-semibold file:uppercase file:tracking-wider file:text-gx-navy-deep"
-      />
-      {hint && <span className="mt-1.5 block text-[11px] text-gx-white/40">{hint}</span>}
-    </label>
-  );
-}
-
 export function Checkbox({
   label,
   name,

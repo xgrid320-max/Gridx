@@ -1,6 +1,7 @@
 import { saveService, deleteService } from "@/app/admin/actions";
-import { Field, TextArea, FileField, FormSection, CurrentImage } from "./Fields";
+import { Field, TextArea, FormSection, CurrentImage } from "./Fields";
 import SubmitButton from "./SubmitButton";
+import UploadField from "./UploadField";
 import { DeleteForm } from "./ProjectForm";
 import type { Service } from "@/lib/supabase/types";
 
@@ -24,7 +25,13 @@ export default function ServiceForm({ service }: { service?: Service }) {
 
         <FormSection title="Photo" hint="Upload a file or paste a link">
           <CurrentImage src={service?.image_url} label="Current photo" />
-          <FileField label="Upload photo" name="image_file" accept="image/*" hint="Replaces the link." />
+          <UploadField
+            label="Upload photo"
+            name="image_uploaded"
+            accept="image/*"
+            folder="services"
+            hint="Replaces the link."
+          />
           <Field label="…or photo link" name="image_url" defaultValue={service?.image_url} />
         </FormSection>
 

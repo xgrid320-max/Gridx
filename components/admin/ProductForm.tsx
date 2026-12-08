@@ -1,6 +1,7 @@
 import { saveProduct, deleteProduct } from "@/app/admin/actions";
-import { Field, TextArea, Checkbox, FileField, FormSection, CurrentImage } from "./Fields";
+import { Field, TextArea, Checkbox, FormSection, CurrentImage } from "./Fields";
 import SubmitButton from "./SubmitButton";
+import UploadField from "./UploadField";
 import { DeleteForm } from "./ProjectForm";
 import type { Product } from "@/lib/supabase/types";
 
@@ -25,12 +26,13 @@ export default function ProductForm({ product }: { product?: Product }) {
 
         <FormSection title="Photos" hint="Upload files or paste links">
           <CurrentImage src={product?.images?.[0]} label="Current main photo" />
-          <FileField
+          <UploadField
             label="Upload photos"
-            name="image_files"
+            name="images_uploaded"
             accept="image/*"
+            folder="products"
             multiple
-            hint="Added to the links."
+            hint="The first uploaded photo becomes the main one."
           />
           <Field
             label="…or photo links (comma separated)"
