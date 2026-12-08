@@ -8,9 +8,12 @@ import { uploadMediaFile, uploadMediaFiles } from "@/lib/supabase/storage";
 import { checkPassword, createSessionToken, COOKIE_NAME, MAX_AGE_SECONDS } from "@/lib/admin-auth";
 import { slugify, splitList } from "@/lib/format";
 
-function refresh() {
-  revalidatePath("/admin");
-  revalidatePath("/");
+type AdminTab = "projects" | "products" | "services" | "settings";
+
+/** Refresh the live site, then send the admin back to the list with a confirmation toast. */
+function done(tab: AdminTab, message: string): never {
+  revalidatePath("/", "layout");
+  redirect(`/admin?tab=${tab}&saved=${encodeURIComponent(message)}`);
 }
 
 // ---------- auth ----------
@@ -70,14 +73,14 @@ export async function saveProject(formData: FormData) {
     ? await supabaseAdmin.from("projects").update(payload).eq("id", id)
     : await supabaseAdmin.from("projects").insert(payload);
   if (error) throw new Error(error.message);
-  refresh();
+  done("projects", id ? `Saved "${title}"` : `Added "${title}"`);
 }
 
 export async function deleteProject(formData: FormData) {
   const id = String(formData.get("id") || "");
   const { error } = await supabaseAdmin.from("projects").delete().eq("id", id);
   if (error) throw new Error(error.message);
-  refresh();
+  done("projects", "Project deleted");
 }
 
 // ---------- products ----------
@@ -105,14 +108,14 @@ export async function saveProduct(formData: FormData) {
     ? await supabaseAdmin.from("products").update(payload).eq("id", id)
     : await supabaseAdmin.from("products").insert(payload);
   if (error) throw new Error(error.message);
-  refresh();
+  done("products", id ? `Saved "${name}"` : `Added "${name}"`);
 }
 
 export async function deleteProduct(formData: FormData) {
   const id = String(formData.get("id") || "");
   const { error } = await supabaseAdmin.from("products").delete().eq("id", id);
   if (error) throw new Error(error.message);
-  refresh();
+  done("products", "Product deleted");
 }
 
 // ---------- services ----------
@@ -135,14 +138,14 @@ export async function saveService(formData: FormData) {
     ? await supabaseAdmin.from("services").update(payload).eq("id", id)
     : await supabaseAdmin.from("services").insert(payload);
   if (error) throw new Error(error.message);
-  refresh();
+  done("services", id ? `Saved "${title}"` : `Added "${title}"`);
 }
 
 export async function deleteService(formData: FormData) {
   const id = String(formData.get("id") || "");
   const { error } = await supabaseAdmin.from("services").delete().eq("id", id);
   if (error) throw new Error(error.message);
-  refresh();
+  done("services", "Service deleted");
 }
 
 // ---------- site settings ----------
@@ -160,5 +163,5 @@ export async function saveSettings(formData: FormData) {
   };
   const { error } = await supabaseAdmin.from("site_settings").update(payload).eq("id", 1);
   if (error) throw new Error(error.message);
-  refresh();
+  done("settings", "Settings saved");
 }

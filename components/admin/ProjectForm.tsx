@@ -1,74 +1,103 @@
 import { saveProject, deleteProject } from "@/app/admin/actions";
-import { Field, TextArea, Checkbox, FileField } from "./Fields";
+import { Field, TextArea, Checkbox, FileField, FormSection, CurrentImage } from "./Fields";
 import ConfirmSubmitButton from "./ConfirmSubmitButton";
+import SubmitButton from "./SubmitButton";
 import type { Project } from "@/lib/supabase/types";
 
 export default function ProjectForm({ project }: { project?: Project }) {
   return (
-    <div className="space-y-3">
-      <form action={saveProject} className="grid gap-3 sm:grid-cols-2">
+    <div className="space-y-6">
+      <form action={saveProject} className="space-y-5">
         {project && <input type="hidden" name="id" value={project.id} />}
-        <Field label="Title" name="title" defaultValue={project?.title} required />
-        <Field label="Slug (optional, auto from title)" name="slug" defaultValue={project?.slug} />
-        <Field label="Category" name="category" defaultValue={project?.category} required />
-        <Field label="Location" name="location" defaultValue={project?.location} />
-        <Field label="Year" name="year" type="number" defaultValue={project?.year} />
-        <Field label="Sort order" name="sort_order" type="number" defaultValue={project?.sort_order ?? 0} />
-        <Field
-          label="Cover image URL (or upload below)"
-          name="cover_image_url"
-          defaultValue={project?.cover_image_url}
-        />
-        <FileField
-          label="Upload cover image"
-          name="cover_image_file"
-          accept="image/*"
-          hint="Replaces the URL above if chosen."
-        />
-        <Field
-          label="Gallery image URLs (comma separated)"
-          name="gallery"
-          defaultValue={project?.gallery?.join(", ")}
-        />
-        <FileField
-          label="Upload gallery images"
-          name="gallery_files"
-          accept="image/*"
-          multiple
-          hint="Added on top of the URLs above."
-        />
-        <Field label="Before image URL (optional)" name="before_image_url" defaultValue={project?.before_image_url ?? ""} />
-        <Field label="After image URL (optional)" name="after_image_url" defaultValue={project?.after_image_url ?? ""} />
-        <Field label="Video URL (optional, or upload below)" name="video_url" defaultValue={project?.video_url ?? ""} />
-        <FileField
-          label="Upload video"
-          name="video_file"
-          accept="video/*"
-          hint="Replaces the URL above if chosen."
-        />
-        <TextArea label="Description" name="description" defaultValue={project?.description} />
-        <div className="flex items-center gap-5 sm:col-span-2">
-          <Checkbox label="Is lightbox / before-after" name="is_lightbox" defaultChecked={project?.is_lightbox} />
-          <Checkbox label="Featured" name="featured" defaultChecked={project?.featured} />
-        </div>
-        <button
-          type="submit"
-          className="w-fit rounded-full bg-gx-orange px-5 py-2 text-sm font-semibold text-gx-navy-deep hover:brightness-110 sm:col-span-2"
-        >
-          {project ? "Save changes" : "Add project"}
-        </button>
+
+        <FormSection title="Basics">
+          <Field label="Title" name="title" defaultValue={project?.title} required wide />
+          <Field
+            label="Category"
+            name="category"
+            defaultValue={project?.category}
+            placeholder="e.g. interior design"
+            required
+          />
+          <Field label="Location" name="location" defaultValue={project?.location} placeholder="e.g. Addis Ababa" />
+          <Field label="Year" name="year" type="number" defaultValue={project?.year} />
+          <Field label="Sort order" name="sort_order" type="number" defaultValue={project?.sort_order ?? 0} />
+          <TextArea label="Description" name="description" defaultValue={project?.description} />
+        </FormSection>
+
+        <FormSection title="Cover & gallery" hint="Upload a file or paste a link">
+          <CurrentImage src={project?.cover_image_url} label="Current cover" />
+          <FileField label="Upload cover image" name="cover_image_file" accept="image/*" hint="Replaces the cover link." />
+          <Field label="…or cover image link" name="cover_image_url" defaultValue={project?.cover_image_url} />
+          <FileField
+            label="Upload gallery images"
+            name="gallery_files"
+            accept="image/*"
+            multiple
+            hint="Added to the gallery links."
+          />
+          <Field
+            label="…or gallery links (comma separated)"
+            name="gallery"
+            defaultValue={project?.gallery?.join(", ")}
+          />
+        </FormSection>
+
+        <FormSection title="Before / after" hint="Optional — shows a drag-to-compare slider">
+          <Field label="Before image link" name="before_image_url" defaultValue={project?.before_image_url ?? ""} />
+          <Field label="After image link" name="after_image_url" defaultValue={project?.after_image_url ?? ""} />
+          <Checkbox
+            label="Show as before / after"
+            name="is_lightbox"
+            defaultChecked={project?.is_lightbox}
+            hint="Needs both images above."
+          />
+        </FormSection>
+
+        <FormSection title="Video" hint="Optional">
+          <FileField label="Upload video" name="video_file" accept="video/*" hint="Replaces the video link." />
+          <Field label="…or video link" name="video_url" defaultValue={project?.video_url ?? ""} />
+        </FormSection>
+
+        <FormSection title="Visibility">
+          <Checkbox
+            label="Featured"
+            name="featured"
+            defaultChecked={project?.featured}
+            hint="Highlight this project."
+          />
+          <Field label="Web address (optional)" name="slug" defaultValue={project?.slug} placeholder="auto from title" />
+        </FormSection>
+
+        <SubmitButton>{project ? "Save changes" : "Add project"}</SubmitButton>
       </form>
-      {project && (
-        <form action={deleteProject}>
-          <input type="hidden" name="id" value={project.id} />
-          <ConfirmSubmitButton
-            confirmMessage={`Delete "${project.title}"? This can't be undone.`}
-            className="rounded-full border border-red-400/40 px-5 py-2 text-sm text-red-300 hover:bg-red-400/10"
-          >
-            Delete project
-          </ConfirmSubmitButton>
-        </form>
-      )}
+
+      {project && <DeleteForm action={deleteProject} id={project.id} name={project.title} noun="project" />}
     </div>
+  );
+}
+
+export function DeleteForm({
+  action,
+  id,
+  name,
+  noun,
+}: {
+  action: (formData: FormData) => Promise<void>;
+  id: string;
+  name: string;
+  noun: string;
+}) {
+  return (
+    <form action={action} className="flex items-center justify-between gap-4 border border-red-400/25 bg-red-400/5 px-4 py-3">
+      <input type="hidden" name="id" value={id} />
+      <span className="text-xs text-red-200/70">Permanently remove this {noun} from the site.</span>
+      <ConfirmSubmitButton
+        confirmMessage={`Delete "${name}"? This can't be undone.`}
+        className="font-mono shrink-0 border border-red-400/50 px-4 py-2 text-xs uppercase tracking-wider text-red-300 transition hover:bg-red-400/15"
+      >
+        Delete {noun}
+      </ConfirmSubmitButton>
+    </form>
   );
 }
