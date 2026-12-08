@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Manrope, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import CustomCursor from "@/components/ui/CustomCursor";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -49,7 +50,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${manrope.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-gx-navy text-gx-white overflow-x-hidden">{children}</body>
+      <body className="min-h-full bg-gx-navy text-gx-white overflow-x-hidden">
+        {children}
+        <CustomCursor />
+      </body>
     </html>
   );
 }

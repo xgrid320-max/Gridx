@@ -11,9 +11,11 @@ const ITEMS: { key: HouseKey | null; label: string }[] = [
 export default function TopNav({
   active,
   onNavigate,
+  phone,
 }: {
   active: HouseKey | null;
   onNavigate: (key: HouseKey | null) => void;
+  phone?: string;
 }) {
   return (
     <nav
@@ -55,6 +57,20 @@ export default function TopNav({
             );
           })}
         </ul>
+
+        {phone && (
+          <a
+            href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+            className="group hidden shrink-0 flex-col items-start justify-center gap-0.5 border-l border-white/15 bg-gx-navy-deep px-5 transition-colors duration-150 hover:bg-gx-orange lg:flex"
+          >
+            <span className="font-mono text-[9px] uppercase leading-none tracking-wider text-gx-orange group-hover:text-gx-navy-deep">
+              Call us
+            </span>
+            <span className="font-display whitespace-nowrap text-sm leading-none text-white group-hover:text-gx-navy-deep">
+              {phone}
+            </span>
+          </a>
+        )}
       </div>
     </nav>
   );

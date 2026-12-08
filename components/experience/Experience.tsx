@@ -84,7 +84,7 @@ export default function Experience({
       <div className="relative">
         <AnimatePresence>{loading && <Preloader />}</AnimatePresence>
 
-        <TopNav active={active} onNavigate={goTo} />
+        <TopNav active={active} onNavigate={goTo} phone={settings.phone} />
 
         <AnimatePresence mode="wait">
           {activeHouse ? (
@@ -96,7 +96,7 @@ export default function Experience({
               {activeHouse.key === "contact" && <ContactRooms settings={settings} />}
             </HouseView>
           ) : (
-            <Scene key="scene" onEnter={goTo} />
+            <Scene key="scene" onEnter={goTo} phone={settings.phone} whatsapp={settings.whatsapp} />
           )}
         </AnimatePresence>
       </div>

@@ -21,7 +21,15 @@ function menuNumber(house: HouseDef) {
   return String(HOUSES.indexOf(house) + 1).padStart(2, "0");
 }
 
-export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void }) {
+export default function Scene({
+  onEnter,
+  phone,
+  whatsapp,
+}: {
+  onEnter: (key: HouseKey) => void;
+  phone?: string;
+  whatsapp?: string;
+}) {
   const sceneRef = useRef<HTMLDivElement>(null);
   const [zooming, setZooming] = useState(false);
   const [origin, setOrigin] = useState("50% 60%");
@@ -83,6 +91,28 @@ export default function Scene({ onEnter }: { onEnter: (key: HouseKey) => void })
           <p className="font-mono mt-1.5 text-[11px] uppercase tracking-wider text-gx-orange lg:hidden">
             Swipe to browse · tap to go inside
           </p>
+          {(phone || whatsapp) && (
+            <div className="mt-2.5 flex gap-px border border-gx-orange bg-gx-orange lg:hidden">
+              {phone && (
+                <a
+                  href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                  className="font-mono bg-gx-navy-deep px-3 py-1.5 text-[11px] uppercase tracking-wider text-white"
+                >
+                  Call {phone}
+                </a>
+              )}
+              {whatsapp && (
+                <a
+                  href={`https://wa.me/${whatsapp.replace(/[^\d]/g, "")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-mono bg-gx-orange px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gx-navy-deep"
+                >
+                  WhatsApp
+                </a>
+              )}
+            </div>
+          )}
         </header>
 
         {/* desktop: the full compound */}
@@ -271,7 +301,7 @@ function MobileCarousel({ onEnter }: { onEnter: (key: HouseKey, el: HTMLElement)
   }
 
   return (
-    <div className="absolute inset-x-0 bottom-0 top-[180px] flex flex-col lg:hidden">
+    <div className="absolute inset-x-0 bottom-0 top-[216px] flex flex-col lg:hidden">
       <div
         ref={trackRef}
         onScroll={handleScroll}
