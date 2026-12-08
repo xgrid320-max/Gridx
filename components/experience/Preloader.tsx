@@ -8,8 +8,8 @@ export default function Preloader() {
     <motion.div
       key="preloader"
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gx-navy-deep"
+      transition={{ duration: 0.35 }}
+      className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-gx-navy-deep"
     >
       <motion.div
         initial={{ scale: 0.92, opacity: 0 }}

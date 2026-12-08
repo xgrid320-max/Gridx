@@ -2,11 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useMotionValue, useTransform, useScroll, useReducedMotion } from "framer-motion";
-import type { HouseDef } from "./houses";
+import { motion, useScroll } from "framer-motion";
+import { NAV_OFFSET_CLASS, type HouseDef } from "./houses";
 import { RoomBackgroundProvider } from "./RoomBackground";
-
-const EASE_ARCHITECTURAL = [0.16, 1, 0.3, 1] as const;
 
 export default function HouseView({
   house,
@@ -19,26 +17,9 @@ export default function HouseView({
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ container: scrollRef });
-  const reduceMotion = useReducedMotion();
 
-  const [roomIndex, setRoomIndex] = useState(1);
-  const [roomTotal, setRoomTotal] = useState(1);
-
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const buildingX = useTransform(mx, [-0.5, 0.5], [-8, 8]);
-  const buildingY = useTransform(my, [-0.5, 0.5], [-6, 6]);
-
-  function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
-    if (reduceMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    mx.set((e.clientX - rect.left) / rect.width - 0.5);
-    my.set((e.clientY - rect.top) / rect.height - 0.5);
-  }
-  function handleMouseLeave() {
-    mx.set(0);
-    my.set(0);
-  }
+  const [section, setSection] = useState(1);
+  const [sectionTotal, setSectionTotal] = useState(1);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -51,17 +32,19 @@ export default function HouseView({
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
+    el.scrollTop = 0;
     const sections = el.querySelectorAll(":scope > section");
-    setRoomTotal(Math.max(1, sections.length));
+    setSectionTotal(Math.max(1, sections.length));
+    setSection(1);
 
     function onScroll() {
       if (!el) return;
       const idx = Math.round(el.scrollTop / Math.max(1, el.clientHeight));
-      setRoomIndex(Math.min(sections.length, idx + 1));
+      setSection(Math.min(sections.length, idx + 1));
     }
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
-  }, [children]);
+  }, [house.key]);
 
   return (
     <motion.div
@@ -69,41 +52,26 @@ export default function HouseView({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.4, ease: EASE_ARCHITECTURAL }}
+      transition={{ duration: 0.22 }}
       className="fixed inset-0 z-40 bg-gx-navy font-sans"
     >
-      {/* background photo: fixed in place, never moves while the rooms below scroll over it */}
+      {/* background photo: fixed in place, never moves while the rooms scroll over it */}
       <div className="absolute inset-0 z-0">
         <Image src={house.bgImage} alt="" fill priority sizes="100vw" className="object-cover" aria-hidden />
       </div>
 
-      {/* aperture / iris reveal — replaces a basic slide transition on entry */}
-      {!reduceMotion && (
-        <motion.div
-          initial={{ clipPath: "circle(150% at 50% 78%)" }}
-          animate={{ clipPath: "circle(0% at 50% 78%)" }}
-          transition={{ duration: 0.85, ease: EASE_ARCHITECTURAL }}
-          className="pointer-events-none absolute inset-0 z-30 bg-gx-navy-deep"
-          aria-hidden
-        />
-      )}
-
-      <button
-        onClick={onExit}
-        className="font-mono hud-plate group fixed left-4 top-4 z-50 flex items-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors duration-200 hover:bg-gx-orange hover:text-gx-navy-deep sm:left-6 sm:top-6"
+      {/* progress under the menu */}
+      <div
+        className={`fixed inset-x-0 ${NAV_OFFSET_CLASS} z-50 flex items-center gap-3 border-b border-white/10 bg-gx-navy-deep/90 px-4 py-1.5 sm:px-6`}
       >
-        <span aria-hidden>←</span> Exit to compound
-        <span className="ml-1 border border-white/25 px-1 text-[10px] text-gx-white/50 group-hover:border-gx-navy-deep/40">
-          ESC
+        <span className="font-display shrink-0 text-xs uppercase tracking-wide text-white">
+          {house.navLabel}
         </span>
-      </button>
-
-      <div className="fixed inset-x-0 top-0 z-50 flex items-center gap-3 bg-white/5 px-4 py-1.5 sm:px-6">
         <div className="h-[3px] flex-1 bg-white/10">
           <motion.div className="h-full origin-left bg-gx-orange" style={{ scaleX: scrollYProgress }} />
         </div>
-        <span className="font-mono shrink-0 text-[10px] tracking-wider text-gx-white/60">
-          ROOM {String(roomIndex).padStart(2, "0")} / {String(roomTotal).padStart(2, "0")}
+        <span className="font-mono shrink-0 text-[10px] uppercase tracking-wider text-gx-white/60">
+          Section {section} of {sectionTotal}
         </span>
       </div>
 
@@ -111,11 +79,7 @@ export default function HouseView({
         ref={scrollRef}
         className="room-snap relative z-10 h-dvh w-full overflow-y-auto overflow-x-hidden no-scrollbar"
       >
-        <section
-          className="relative flex h-dvh w-full shrink-0 flex-col items-center justify-center overflow-hidden"
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-        >
+        <section className="relative flex h-dvh w-full shrink-0 flex-col items-center justify-center overflow-hidden pt-20">
           <div
             className="absolute inset-0"
             style={{
@@ -124,49 +88,42 @@ export default function HouseView({
             }}
           />
 
-          <motion.div
-            className="relative z-0 h-[42vh] w-[70vw] max-w-sm sm:h-[50vh] sm:max-w-md"
-            style={{ x: buildingX, y: buildingY }}
-          >
+          <div className="relative z-0 h-[36vh] w-[70vw] max-w-sm sm:h-[44vh] sm:max-w-md">
             <Image
               src={house.image}
-              alt={house.label}
+              alt={house.navLabel}
               fill
               priority
               sizes="(max-width: 640px) 70vw, 400px"
               className="object-contain object-bottom drop-shadow-[0_30px_30px_rgba(0,0,0,0.5)]"
             />
-          </motion.div>
+          </div>
 
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: reduceMotion ? 0.1 : 0.7, duration: 0.6, ease: EASE_ARCHITECTURAL }}
-            className="relative z-10 mt-6 flex flex-col items-center text-center"
+            transition={{ delay: 0.1, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 mt-6 flex flex-col items-center px-6 text-center"
           >
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-gx-orange/80">
-              Interior // {house.key}
-            </span>
-            <h2 className="font-display mt-2 text-3xl uppercase leading-none tracking-tight sm:text-5xl">
+            <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-gx-orange">
               {house.label}
+            </span>
+            <h2 className="font-display mt-2 text-4xl uppercase leading-none tracking-tight sm:text-6xl">
+              {house.navLabel}
             </h2>
-            <p className="font-mono mt-2 text-sm text-gx-white/60 sm:text-base">{house.tagline}</p>
-            <motion.div
-              animate={reduceMotion ? {} : { y: [0, 8, 0] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-              className="mt-8 text-gx-white/50"
-              aria-hidden
+            <p className="mt-3 text-base text-gx-white/75 sm:text-lg">{house.tagline}</p>
+            <button
+              onClick={() => {
+                const el = scrollRef.current;
+                el?.scrollTo({ top: el.clientHeight, behavior: "smooth" });
+              }}
+              className="font-mono mt-8 flex flex-col items-center gap-1 text-xs uppercase tracking-wider text-gx-white/70 hover:text-gx-orange"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="mx-auto">
-                <path
-                  d="M12 4v15m0 0l-6-6m6 6l6-6"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </motion.div>
+              Scroll down to explore
+              <span className="gx-float text-lg" aria-hidden>
+                ↓
+              </span>
+            </button>
           </motion.div>
         </section>
 

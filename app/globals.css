@@ -54,11 +54,46 @@ body {
 }
 
 /* coordinate / dimension-line HUD helpers */
+/* solid instead of backdrop-blur: blur over moving content was a major source of lag */
 .hud-plate {
-  background: rgba(9, 13, 30, 0.85);
-  backdrop-filter: blur(10px);
+  background: rgba(9, 13, 30, 0.94);
   border: 1px solid rgba(244, 246, 251, 0.15);
   border-left: 2px solid var(--gx-orange);
+}
+
+/* idle building float — a CSS animation runs on the compositor and stops when hidden */
+@keyframes gx-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+.gx-float {
+  animation: gx-float 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes gx-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
+.gx-nudge {
+  animation: gx-nudge 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gx-float,
+  .gx-nudge {
+    animation: none;
+  }
 }
 
 .crosshair::before,
@@ -77,10 +112,11 @@ body {
   scrollbar-width: none;
 }
 
+/* proximity, not mandatory: mandatory + snap-stop forced a hard stop at every section and
+   made long sections (shop grid, services) feel stuck or jumpy while scrolling */
 .room-snap {
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: y proximity;
 }
 .room-snap > section {
   scroll-snap-align: start;
-  scroll-snap-stop: always;
 }

@@ -72,12 +72,18 @@ export default function ProjectsRooms({ projects }: { projects: Project[] }) {
     () => ["all", ...Array.from(new Set(source.map((p) => p.category)))],
     [source]
   );
-  const filtered = active === "all" ? source : source.filter((p) => p.category === active);
+  const filtered = useMemo(
+    () => (active === "all" ? source : source.filter((p) => p.category === active)),
+    [active, source]
+  );
 
   return (
     <Room className="min-h-dvh">
-      <RoomEyebrow>Archive // 01</RoomEyebrow>
+      <RoomEyebrow>Our work</RoomEyebrow>
       <RoomTitle>Projects</RoomTitle>
+      <p className="mt-3 text-sm text-gx-white/70 sm:text-base">
+        Pick a category, then click any project to see photos and details.
+      </p>
 
       {projects.length === 0 && (
         <p className="font-mono mt-2 text-xs uppercase tracking-wide text-gx-white/40">

@@ -16,7 +16,7 @@ export default function ImageAccordion({ items }: { items: AccordionItem[] }) {
   const [activeId, setActiveId] = useState<string | null>(items[0]?.id ?? null);
 
   return (
-    <div className="flex h-[70vh] max-h-[560px] w-full gap-1 overflow-hidden border border-white/15 sm:h-[60vh]">
+    <div className="flex h-[360px] w-full gap-1 overflow-hidden border border-white/15 lg:h-[420px]">
       {items.map((item) => {
         const active = activeId === item.id;
         return (

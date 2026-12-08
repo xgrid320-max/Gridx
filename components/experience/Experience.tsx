@@ -5,6 +5,8 @@ import { AnimatePresence } from "framer-motion";
 import Preloader from "./Preloader";
 import Scene from "./Scene";
 import HouseView from "./HouseView";
+import TopNav from "./TopNav";
+import { HouseNavProvider } from "./HouseNav";
 import { HOUSES, type HouseKey } from "./houses";
 import AboutRooms from "./rooms/AboutRooms";
 import ServicesRooms from "./rooms/ServicesRooms";
@@ -49,8 +51,11 @@ export default function Experience({
   const [loading, setLoading] = useState(true);
   const [active, setActive] = useState<HouseKey | null>(initialHouse ?? null);
 
+  // the brand preloader only on the first visit of a browser session, and short
   useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 1400);
+    const seen = sessionStorage.getItem("gx-visited");
+    sessionStorage.setItem("gx-visited", "1");
+    const t = setTimeout(() => setLoading(false), seen ? 0 : 800);
     return () => clearTimeout(t);
   }, []);
 
@@ -75,22 +80,26 @@ export default function Experience({
   const activeHouse = HOUSES.find((h) => h.key === active) ?? null;
 
   return (
-    <div className="relative">
-      <AnimatePresence>{loading && <Preloader />}</AnimatePresence>
+    <HouseNavProvider value={goTo}>
+      <div className="relative">
+        <AnimatePresence>{loading && <Preloader />}</AnimatePresence>
 
-      <AnimatePresence mode="wait">
-        {activeHouse ? (
-          <HouseView key="house" house={activeHouse} onExit={() => goTo(null)}>
-            {activeHouse.key === "about" && <AboutRooms aboutText={settings.about_text} />}
-            {activeHouse.key === "services" && <ServicesRooms services={services} />}
-            {activeHouse.key === "projects" && <ProjectsRooms projects={projects} />}
-            {activeHouse.key === "shop" && <ShopRooms products={products} settings={settings} />}
-            {activeHouse.key === "contact" && <ContactRooms settings={settings} />}
-          </HouseView>
-        ) : (
-          <Scene key="scene" onEnter={goTo} />
-        )}
-      </AnimatePresence>
-    </div>
+        <TopNav active={active} onNavigate={goTo} />
+
+        <AnimatePresence mode="wait">
+          {activeHouse ? (
+            <HouseView key="house" house={activeHouse} onExit={() => goTo(null)}>
+              {activeHouse.key === "about" && <AboutRooms aboutText={settings.about_text} />}
+              {activeHouse.key === "services" && <ServicesRooms services={services} />}
+              {activeHouse.key === "projects" && <ProjectsRooms projects={projects} />}
+              {activeHouse.key === "shop" && <ShopRooms products={products} settings={settings} />}
+              {activeHouse.key === "contact" && <ContactRooms settings={settings} />}
+            </HouseView>
+          ) : (
+            <Scene key="scene" onEnter={goTo} />
+          )}
+        </AnimatePresence>
+      </div>
+    </HouseNavProvider>
   );
 }

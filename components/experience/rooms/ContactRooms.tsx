@@ -34,7 +34,7 @@ export default function ContactRooms({ settings }: { settings: SiteSettings }) {
           {settings.phone && (
             <a
               href={`tel:${settings.phone.replace(/\s/g, "")}`}
-              className="rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:border-gx-orange"
+              className="border border-white/10 bg-white/5 p-5 transition hover:border-gx-orange"
             >
               <p className="text-xs uppercase tracking-wide text-gx-white/40">Phone</p>
               <p className="mt-1 text-lg font-semibold">{settings.phone}</p>
@@ -43,7 +43,7 @@ export default function ContactRooms({ settings }: { settings: SiteSettings }) {
           {settings.email && (
             <a
               href={`mailto:${settings.email}`}
-              className="rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:border-gx-orange"
+              className="border border-white/10 bg-white/5 p-5 transition hover:border-gx-orange"
             >
               <p className="text-xs uppercase tracking-wide text-gx-white/40">Email</p>
               <p className="mt-1 text-lg font-semibold">{settings.email}</p>
@@ -54,14 +54,14 @@ export default function ContactRooms({ settings }: { settings: SiteSettings }) {
               href={`https://wa.me/${settings.whatsapp.replace(/[^\d+]/g, "")}`}
               target="_blank"
               rel="noreferrer"
-              className="rounded-2xl border border-white/10 bg-white/5 p-5 transition hover:border-gx-orange"
+              className="border border-white/10 bg-white/5 p-5 transition hover:border-gx-orange"
             >
               <p className="text-xs uppercase tracking-wide text-gx-white/40">WhatsApp</p>
               <p className="mt-1 text-lg font-semibold">{settings.whatsapp}</p>
             </a>
           )}
           {settings.address && (
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+            <div className="border border-white/10 bg-white/5 p-5">
               <p className="text-xs uppercase tracking-wide text-gx-white/40">Address</p>
               <p className="mt-1 text-lg font-semibold">{settings.address}</p>
             </div>

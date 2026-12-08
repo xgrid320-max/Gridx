@@ -18,7 +18,7 @@ export default function Room({
   return (
     <section
       className={clsx(
-        "relative flex min-h-dvh w-full shrink-0 flex-col justify-center overflow-hidden px-6 py-20 sm:px-12 lg:px-20",
+        "relative flex min-h-dvh w-full shrink-0 flex-col justify-center overflow-hidden px-6 pb-16 pt-32 sm:px-12 sm:pt-28 lg:px-20",
         !hasBackground && (tint === "deep" ? "bg-gx-navy-deep" : "bg-gx-navy"),
         className
       )}
